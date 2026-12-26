@@ -55,4 +55,14 @@ public class ClientTest {
       assertEquals("t3", c.get("/").asString());
     }
   }
+ @Test public void uriAndBody(){
+ try(ApiClient c=client(r->{
+ assertEquals("/x/a%2Fb?x=a%20b&x=%2B",r.uri.getRawPath()+"?"+r.uri.getRawQuery());
+ assertEquals("a=b%20c",new String(r.body.readAllBytes()));return reply(204,"");
+ }).build()){
+ c.patch("/x/{id}").path("id","a/b").queryValues("x",Arrays.asList("a b",null,"+")).form(Map.of("a","b c")).asVoid();
+ for(String url:List.of("//other","http://api.example","https://api.example@evil.com","https://api.example:444"))
+ assertThrows(IllegalArgumentException.class,()->c.get(url).asVoid());
+ }
+ }
 }
