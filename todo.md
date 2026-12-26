@@ -14,7 +14,7 @@
 - [ ] Typed errors: transport/connect/read timeout, TLS, HTTP status, auth, business response, JSON mapping, cancellation, retry exhaustion. Retain cause/status/request ID and bounded redacted response excerpts. Connect/read/pool-acquisition and total deadline controls; document adapter limitations. Release every response/stream on success, exception, retry and cancellation; use try-with-resources for streaming. Close semantics and interrupt propagation; no deadlocks on container stop.
 
 ## P1 — Retry, pagination, streaming and observability
-- [ ] Retry policy: bounded attempts, exponential backoff+jitter, Retry-After, configurable 429/selected transient 5xx and transport failures; honor total deadline/cancellation. Default conservative safe methods only, avoid retry storms and duplicate writes. Separate auth recovery budget. Interruptible delays.
+
 - [ ] Lazy pagination: page number, offset, cursor, next URL; configurable page size, start index, records/total/next paths, custom stop predicate; detect repeated cursors/no progress, max pages/records, empty-page handling, cross-origin next URL validation. Iterator/Iterable/AutoCloseable Stream and batch callbacks; sequential bounded memory, no implicit parallelism or prefetch. Example:
 ```java
 try (Stream<User> users = client.get("/users")

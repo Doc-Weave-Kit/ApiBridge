@@ -15,6 +15,7 @@ public final class ApiClient implements AutoCloseable {
   final String extract;
   final Predicate<Object> success;
   private final Clock clock;
+  private final RetryPolicy policy;
   private final Session session;
   private final TransportLease lease;
   private final JsonCodec json;
@@ -31,6 +32,7 @@ public final class ApiClient implements AutoCloseable {
     extract = b.extract;
     success = b.success;
     clock = b.clock;
+    policy = b.retry;
     session = new Session(b.auth, clock, b.ahead, b.cooldown);
     lease = b.transport.open(connect);
   }
@@ -169,8 +171,17 @@ public final class ApiClient implements AutoCloseable {
     boolean auth = !req.anonymous && session.provider != null;
     Session.Snapshot token = auth ? session.get(b, context(b), null) : null;
     boolean recovered = false;
+    boolean retries = policy.attempts > 1 && req.replayable();
+    int retry = 0;
     for (; ; ) {
-      Response r = send(req, b, token);
+      Response r;
+      try {
+        r = send(req, b, token);
+      } catch (ApiException e) {
+        if (!retries || !policy.retry(e.kind)) throw e;
+        policy.pause(++retry, null, clock, b, e);
+        continue;
+      }
       try {
         Payload payload = new Payload(r, b);
         if (auth && session.provider.rejected(r.status, payload)) {
@@ -183,7 +194,13 @@ public final class ApiClient implements AutoCloseable {
           token = session.get(b, context(b), token);
           continue;
         }
-        if (!r.successful()) throw b.fail(HTTP, r.status, null);
+        if (!r.successful()) {
+          ApiException last = b.fail(HTTP, r.status, null);
+          if (!retries || !policy.statuses.test(r.status)) throw last;
+          r.close();
+          policy.pause(++retry, r.header("Retry-After"), clock, b, last);
+          continue;
+        }
         if (req.success != null && r.status != 204 && !req.success.test(payload.get()))
           throw b.fail(BUSINESS, r.status, null);
         if (payload.bytes != null) {

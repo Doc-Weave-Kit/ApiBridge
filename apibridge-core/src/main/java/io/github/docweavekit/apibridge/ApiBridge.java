@@ -13,6 +13,13 @@ public final class ApiBridge {
 
   public static final class Builder {
     String base, extract;
+    RetryPolicy retry = RetryPolicy.NONE;
+
+    public Builder retry(RetryPolicy policy) {
+      retry = Objects.requireNonNull(policy);
+      return this;
+    }
+
     boolean http;
     final Headers headers = new Headers();
     final TransportConfig transport = new TransportConfig();

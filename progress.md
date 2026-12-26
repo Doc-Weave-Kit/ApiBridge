@@ -35,3 +35,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **18** Jackson nested generics, per-call extraction, missing/null/malformed/empty/204 and business rejection verified on JDK 11.
 
 - **10** Verified one recovery, close-before-login, JSON expiry and no automatic POST, PATCH or stream replay. Non-replayable rejection evicts only the matching snapshot.
+
+- **21** Opt-in bounded retries, jitter and Retry-After within the shared budget. Tests passed for exhausted attempts, unsafe writes, long delays and TLS exclusion.
