@@ -33,7 +33,6 @@ User user = client.get("/users/{id}")
 
 ## P0 — HTTPS / TLS trust configuration
 
-- [ ] TLS settings applied consistently by HttpClient 4/5 and JDK 11 adapters. Externally supplied transport must declare/own TLS configuration or reject incompatible builder options; never silently ignore them. Preserve hostname checks for custom SSLContext. Optional mTLS keyStore/keyManager support later (P2). Use supported secure protocol defaults, no blanket legacy protocol enablement.
 - [ ] Test trusted CA, self-signed trusted cert, untrusted cert, wrong hostname, expired cert, multiple trust anchors, custom-only/additive, redirect leakage, TLS handshake failure, adapter parity and isolation. Clearly distinguish SSLHandshakeException / certificate validation from auth failure and retry policy.
 
 ## P0 — Request pipeline and JSON
