@@ -5,6 +5,19 @@ import java.util.function.Supplier;
 
 @FunctionalInterface
 public interface AuthenticationProvider {
+  default AuthenticationProvider withStore(TokenStore store) {
+    AuthenticationProvider source = this;
+    return new AuthenticationProvider() {
+      public Token authenticate(Context context, Token old) {
+        return store.acquire(context.now(), old, () -> source.authenticate(context, old));
+      }
+
+      public boolean rejected(int status, Supplier<Object> json) {
+        return source.rejected(status, json);
+      }
+    };
+  }
+
   Token authenticate(Context context, Token previous);
 
   default boolean rejected(int status, Supplier<Object> json) {

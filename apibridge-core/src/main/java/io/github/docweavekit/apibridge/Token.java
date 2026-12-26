@@ -19,6 +19,14 @@ public final class Token {
     this.refresh = refresh;
   }
 
+  public Instant expiresAt() {
+    return expiry;
+  }
+
+  public Map<String, String> headers() {
+    return headers;
+  }
+
   public String refreshToken() {
     return refresh;
   }

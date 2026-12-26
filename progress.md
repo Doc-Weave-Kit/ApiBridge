@@ -45,3 +45,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **16** Real HTTP/HTTPS matrix on JDK 11 passed for three adapters with IPv4 loopback. Fixed CN fallback when a DNS host has only an IP SAN. Tests include CA, self-signed, expired, untrusted, wrong host, multiple anchors, bad pin, login and redirect leakage.
 
 - **24** Allowlisted attempt events on start and release, with counts, timing and request ID. Login privacy and log-injection tests passed. No raw excerpts.
+
+- **19** SPIs complete. Optional application TokenStore decorator has explicit per-origin coordination and eviction responsibilities. Shared stale-version test passed on 8.
