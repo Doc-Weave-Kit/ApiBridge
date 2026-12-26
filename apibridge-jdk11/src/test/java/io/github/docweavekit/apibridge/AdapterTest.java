@@ -40,9 +40,7 @@ public class AdapterTest {
 
   @BeforeClass
   public static void prepare() throws Exception {
-    String reuse = System.getProperty("test.certs");
-    dir = reuse == null ? Files.createTempDirectory("api-tls") : Paths.get(reuse).toAbsolutePath();
-    if (Files.exists(dir.resolve("server.cer"))) return;
+    dir = Files.createTempDirectory("api-tls");
     String san = "-ext SAN=ip:127.0.0.1";
     key("peer", san);
     key("expired", san + " -startdate -10d -validity 1");
@@ -56,7 +54,6 @@ public class AdapterTest {
 
   @AfterClass
   public static void cleanup() throws Exception {
-    if (System.getProperty("test.certs") != null) return;
     try (DirectoryStream<Path> entries = Files.newDirectoryStream(dir)) {
       for (Path p : entries) Files.delete(p);
     }

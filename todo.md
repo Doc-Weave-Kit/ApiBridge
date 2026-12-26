@@ -9,6 +9,5 @@
 - [ ] Consider declarative interfaces only if real user demand; do not duplicate Feign or turn library into API gateway.
 
 ## Verification / delivery
-- [ ] Unit tests and local mock HTTP/HTTPS server tests for all adapters, auth status/body, concurrent 100 callers single login, stale-token race, login failure fan-out, interruption/close races, header redaction, retry idempotency, paging termination and stream cleanup; use deterministic Clock/latches, avoid sleep-only race tests.
 
 - [ ] Stage commits: core/transport + TLS, auth/session, JSON/pipeline, retry/pagination, streaming/observability, docs and tests. Update TODO after each completed task and commit; remove completed tasks. Estimated P0/P1 original baseline 3,600–6,700 production LOC excluding tests/docs; TLS and expanded validation add scope, re-estimate after design. No code implemented by this planning commit.

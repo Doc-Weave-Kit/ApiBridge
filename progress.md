@@ -51,3 +51,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **28** Three 64 MiB JDK 11 benchmark processes completed. See docs/benchmarks.md for raw timings and methodology. Results do not establish a speedup or justify P2 features.
 
 - **20** Typed failure tests passed for timeouts, interruption, ownership, close and login ID/status. Adapter limits and container shutdown are in docs/lifecycle.md.
+
+- **27** All Maven modules passed on JDK 11, including deterministic clock refresh/fallback and a delayed HTTP 401 race. Core tests also passed on JDK 8. Next bilingual guides and final audit.
