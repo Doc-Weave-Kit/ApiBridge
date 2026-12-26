@@ -32,18 +32,7 @@ User user = client.get("/users/{id}")
 - [ ] At most one auth recovery/replay by default. Replay only if body repeatable and operation safe/idempotent under policy. POST/PATCH require explicit opt-in or server-supported idempotency contract. Close old response first. Never replay a non-repeatable stream automatically. Total deadline across login, waits, attempts and backoff.
 
 ## P0 — HTTPS / TLS trust configuration
-- [ ] Default: normal platform trust store and hostname verification, no global JVM changes. Support corporate private CA and self-signed peer certificates per client, with explicit trust policy. Proposed API:
-```java
-ApiClient client = ApiBridge.builder()
-    .baseUrl("https://internal.example.com")
-    .tls(tls()
-        .trustCertificate(Paths.get("certs/internal-ca.pem")))
-    .auth(login("/login")
-        .credentialsHeaders("username", "password", credentialSupplier)
-        .tokenPath("data.token")
-        .tokenHeader("X-Auth-Token"))
-    .build();
-```
+
 - [ ] Convenience trustCertificate(Path), trustCertificate(InputStream), trustCertificates(...), trustStore(Path, type, passwordSupplier), trustStore(KeyStore), custom SSLContext. PEM/DER X.509 certificates, multiple certs, JKS/PKCS12. Explicit additive platform + custom trust (default for custom CA) versus custom-only mode. Build SSLContext once per client; support separate trust policies for distinct clients. Do not mutate JVM-wide trust store, SSLContext defaults or system properties. Validate trust material at build time; close owned inputs and clearly document caller-owned streams.
 - [ ] Hostname verification stays enabled for private/self-signed certs; require valid SAN matching host. Optional explicit certificate/SPKI SHA-256 pinning with rotation support, not a replacement for normal validation by default. Never auto-trust a certificate downloaded from an unverified server on first use. No silent fallback to insecure mode.
 - [ ] Explicit development-only escape hatch trustAllCertificates() (disables certificate-chain trust verification; hostname verification remains enabled) and separately named disableHostnameVerification() (dangerous). Require explicit opt-in, prominent documentation/warning without secrets; secure defaults, never automatically enable either or infer from environment. Consider omitting unsafe options if not necessary; prefer importing peer CA/certificate for production. HTTPS default for credential-bearing endpoints; reject HTTPS-to-HTTP downgrade and prevent credentials/tokens forwarding on cross-origin redirects. Login and business transport use the same TLS policy unless explicitly separate.

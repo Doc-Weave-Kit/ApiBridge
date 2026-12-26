@@ -7,3 +7,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **01** Five Maven modules. Core has no runtime dependencies. Release targets 8 and 11. Next implement transport contracts.
 
 - **02** Synchronous transport and response ownership contracts compiled with JDK 8. No framework or executor required. Next TLS.
+
+- **11** Per-client TLS context uses platform trust plus explicit private anchors. Hostname validation delegated to adapters. JDK 8 compile passed.
