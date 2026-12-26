@@ -1,6 +1,16 @@
 # ApiBridge progress
 
-Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main to resume. Numbers below refer to the original roadmap at 6d0ad96. Each checkpoint removes its own item. Run `mvn verify` on JDK 11+ from the root. Until verification lands, individual compile checks do not establish adapter parity.
+Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main to resume. Numbers below refer to the original roadmap at 6d0ad96. Each checkpoint removes its own item. Run `mvn verify` on JDK 11+ from the root.
+
+## Resume here · 2026-12-26
+
+All P0, P1 and delivery items are complete. The two remaining P2 entries are conditional. Keep them open until representative workloads identify a specific need for concurrency controls, async execution or client certificates, or consumers request a declarative API. The [smoke benchmark](docs/benchmarks.md) does not establish these needs. Pin rotation already accepts multiple digests.
+
+- Clean source export at 12505d01 passed Maven verification on JDK 11 with 26 tests and no skips. The seven core tests also passed on JDK 8. A loopback example is included in the 26.
+- The implementation contains 2,624 production Java lines and 1,280 Java test, example and benchmark lines. No public artifact was deployed.
+- Tests cover local HTTP and HTTPS. Production credentials, corporate proxies, Tomcat and Liberty have not been exercised. Total deadlines are cooperative. See [lifecycle](docs/lifecycle.md).
+- Optional checksums, resumable downloads and an aggregate dependency bundle were omitted. Private trust anchors and SAN checks are supported. There is no unsafe TLS bypass.
+- On resumption, review the current Git head and any local changes. For a new task, run the relevant tests, remove only the completed checkbox, append a checkpoint and commit them together.
 
 ## Checkpoints
 
@@ -55,3 +65,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **27** All Maven modules passed on JDK 11, including deterministic clock refresh/fallback and a delayed HTTP 401 race. Core tests also passed on JDK 8. Next bilingual guides and final audit.
 
 - **03** English and Simplified Chinese guides, Maven publication instructions, contributor guidance and a runnable loopback example. QuickstartTest passed and printed Chris.
+
+- **29** Final clean build, Java 8 core run, Markdown link check and per-item commit audit passed. See the resume section for remaining conditions.

@@ -3,7 +3,3 @@
 ## P2 — Optional extensions
 - [ ] Rate limiting, circuit breaker, bulkheads, async calls using caller-provided/container-managed executor (no implicit unmanaged pool), mTLS, optional pin rotation helpers, optional integrations. Only implement after P0/P1 correctness and benchmark evidence.
 - [ ] Consider declarative interfaces only if real user demand; do not duplicate Feign or turn library into API gateway.
-
-## Verification / delivery
-
-- [ ] Stage commits: core/transport + TLS, auth/session, JSON/pipeline, retry/pagination, streaming/observability, docs and tests. Update TODO after each completed task and commit; remove completed tasks. Estimated P0/P1 original baseline 3,600–6,700 production LOC excluding tests/docs; TLS and expanded validation add scope, re-estimate after design. No code implemented by this planning commit.
