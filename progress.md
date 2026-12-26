@@ -11,3 +11,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **11** Per-client TLS context uses platform trust plus explicit private anchors. Hostname validation delegated to adapters. JDK 8 compile passed.
 
 - **12** Trust sources include PEM/DER streams, paths, KeyStore, password-protected stores and an exclusive SSLContext. JDK 8 isolation and invalid-input tests passed.
+
+- **13** Require leaf validity and DNS/IP SAN with built-in trust. Optional rotating SPKI allowlist adds a check to chain validation. Compiled on 8.

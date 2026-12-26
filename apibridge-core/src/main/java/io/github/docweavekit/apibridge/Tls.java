@@ -14,6 +14,19 @@ import javax.net.ssl.*;
 public final class Tls {
   private final List<KeyStore> stores = new ArrayList<>();
   private boolean customOnly;
+  private final Set<String> pins = new HashSet<>();
+
+  /** Base64 SHA-256 digests of permitted leaf public keys. Supply old and new during rotation. */
+  public Tls pinSpki(String... hashes) {
+    if (hashes.length == 0) throw invalid(null);
+    for (String hash : hashes) {
+      byte[] digest = Base64.getDecoder().decode(hash);
+      if (digest.length != 32) throw invalid(null);
+      pins.add(Base64.getEncoder().encodeToString(digest));
+    }
+    return this;
+  }
+
   private SSLContext supplied;
 
   public static Tls tls() {
@@ -98,7 +111,7 @@ public final class Tls {
 
   public SSLContext build() {
     if (supplied != null) {
-      if (customOnly || !stores.isEmpty()) throw invalid(null);
+      if (!pins.isEmpty() || customOnly || !stores.isEmpty()) throw invalid(null);
       return supplied;
     }
     try {
@@ -107,7 +120,7 @@ public final class Tls {
       if (!customOnly) managers.add(manager(null));
       if (managers.isEmpty()) throw invalid(null);
       SSLContext context = SSLContext.getInstance("TLS");
-      context.init(null, new TrustManager[] {new Anchors(managers)}, null);
+      context.init(null, new TrustManager[] {new Anchors(managers, pins)}, null);
       return context;
     } catch (GeneralSecurityException e) {
       throw invalid(e);
@@ -117,13 +130,29 @@ public final class Tls {
   private static final class Anchors implements X509TrustManager {
     final List<X509TrustManager> managers;
 
-    Anchors(List<X509TrustManager> managers) {
+    final Set<String> pins;
+
+    Anchors(List<X509TrustManager> managers, Set<String> pins) {
+      this.pins = new HashSet<>(pins);
       this.managers = managers;
     }
 
     public void checkServerTrusted(X509Certificate[] chain, String type)
         throws CertificateException {
       chain[0].checkValidity();
+      Collection<List<?>> sans = chain[0].getSubjectAlternativeNames();
+      if (sans == null || sans.stream().noneMatch(s -> s.get(0).equals(2) || s.get(0).equals(7)))
+        throw new CertificateException("DNS or IP SAN required");
+      if (!pins.isEmpty()) {
+        try {
+          byte[] digest =
+              MessageDigest.getInstance("SHA-256").digest(chain[0].getPublicKey().getEncoded());
+          if (!pins.contains(Base64.getEncoder().encodeToString(digest)))
+            throw new CertificateException("SPKI mismatch");
+        } catch (NoSuchAlgorithmException e) {
+          throw new CertificateException(e);
+        }
+      }
       CertificateException last = null;
       for (X509TrustManager m : managers) {
         try {
