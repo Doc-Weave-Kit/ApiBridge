@@ -55,14 +55,68 @@ public class ClientTest {
       assertEquals("t3", c.get("/").asString());
     }
   }
- @Test public void uriAndBody(){
- try(ApiClient c=client(r->{
- assertEquals("/x/a%2Fb?x=a%20b&x=%2B",r.uri.getRawPath()+"?"+r.uri.getRawQuery());
- assertEquals("a=b%20c",new String(r.body.readAllBytes()));return reply(204,"");
- }).build()){
- c.patch("/x/{id}").path("id","a/b").queryValues("x",Arrays.asList("a b",null,"+")).form(Map.of("a","b c")).asVoid();
- for(String url:List.of("//other","http://api.example","https://api.example@evil.com","https://api.example:444"))
- assertThrows(IllegalArgumentException.class,()->c.get(url).asVoid());
- }
- }
+
+  @Test
+  public void uriAndBody() {
+    try (ApiClient c =
+        client(
+                r -> {
+                  assertEquals(
+                      "/x/a%2Fb?x=a%20b&x=%2B", r.uri.getRawPath() + "?" + r.uri.getRawQuery());
+                  assertEquals("a=b%20c", new String(r.body.readAllBytes()));
+                  return reply(204, "");
+                })
+            .build()) {
+      c.patch("/x/{id}")
+          .path("id", "a/b")
+          .queryValues("x", Arrays.asList("a b", null, "+"))
+          .form(Map.of("a", "b c"))
+          .asVoid();
+      for (String url :
+          List.of(
+              "//other",
+              "http://api.example",
+              "https://api.example@evil.com",
+              "https://api.example:444"))
+        assertThrows(IllegalArgumentException.class, () -> c.get(url).asVoid());
+    }
+  }
+
+  @Test
+  public void decoding() {
+    try (ApiClient c =
+        client(
+                r -> {
+                  switch (r.uri.getPath()) {
+                    case "/null":
+                      return reply(200, "{\"data\":null}");
+                    case "/empty":
+                      return reply(200, "");
+                    case "/none":
+                      return reply(204, "");
+                    case "/bad":
+                      return reply(200, "{");
+                    case "/absent":
+                      return reply(200, "{}");
+                    default:
+                      return reply(200, "{\"data\":[{\"n\":7}]}");
+                  }
+                })
+            .extract("data")
+            .build()) {
+      List<Map<String, Long>> list = c.get("/").as(new TypeRef<List<Map<String, Long>>>() {});
+      assertEquals(Long.valueOf(7), list.get(0).get("n"));
+      assertEquals(7, c.get("/").extract("data[0]").asMap().get("n"));
+      assertNull(c.get("/none").as(Integer.class));
+      assertNull(c.get("/null").asList(Integer.class));
+      assertEquals(
+          MISSING_PATH, assertThrows(ApiException.class, () -> c.get("/absent").asMap()).kind);
+      assertEquals(
+          EMPTY_BODY, assertThrows(ApiException.class, () -> c.get("/empty").asMap()).kind);
+      assertEquals(JSON, assertThrows(ApiException.class, () -> c.get("/bad").asMap()).kind);
+      assertEquals(
+          BUSINESS,
+          assertThrows(ApiException.class, () -> c.get("/").success(tree -> false).asVoid()).kind);
+    }
+  }
 }

@@ -31,3 +31,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **08** JDK 11 lifecycle test passed for lazy, eager, refresh, manual invalidation and anonymous calls. Login does not inherit business headers.
 
 - **17** JDK 11 tests passed for encoded path, repeated queries, omitted nulls, form body and forbidden origins.
+
+- **18** Jackson nested generics, per-call extraction, missing/null/malformed/empty/204 and business rejection verified on JDK 11.

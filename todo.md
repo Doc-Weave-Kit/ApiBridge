@@ -14,7 +14,6 @@
 
 ## P0 — Request pipeline and JSON
 
-- [ ] as(Class), as(TypeRef) for nested generics, asList(Class), asMap, asString, asBytes, asVoid; extract("data.records") for nested payload. Global success predicate/extract path with per-request override; differentiate absent path, null, empty body and malformed JSON. Handle 204 explicitly. Optional raw response metadata/status/headers. Caller-supplied Jackson ObjectMapper; avoid unsafe polymorphic default typing. Never buffer arbitrary response without configurable limit.
 - [ ] HttpTransport, AuthenticationProvider, TokenStore (optional external store with explicit concurrency semantics), JsonCodec, RetryPolicy, RequestInterceptor, ResponseInterceptor, PaginationStrategy, CancellationCheck (void no-arg callback), typed response/error abstractions. Keep SPI minimal and avoid leaking Apache/Jackson types into core.
 - [ ] Typed errors: transport/connect/read timeout, TLS, HTTP status, auth, business response, JSON mapping, cancellation, retry exhaustion. Retain cause/status/request ID and bounded redacted response excerpts. Connect/read/pool-acquisition and total deadline controls; document adapter limitations. Release every response/stream on success, exception, retry and cancellation; use try-with-resources for streaming. Close semantics and interrupt propagation; no deadlocks on container stop.
 
