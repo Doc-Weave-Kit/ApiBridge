@@ -17,3 +17,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **14** Opted to omit unsafe trust and hostname bypasses. HTTPS by default, explicit HTTP opt-in, no automatic redirects and same-origin resolution. Compiled on 8.
 
 - **15** JDK, Apache 4 and 5 factories share TLS policy, disable redirects, and reject TLS settings for borrowed transports. Compiled all three. Next auth primitives.
+
+- **06** Nested paths, array indexes, strict placeholders, multiple header mappings and header validation. JDK 8 tests passed.
