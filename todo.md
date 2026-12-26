@@ -4,10 +4,6 @@
 
 - [ ] Fluent API for high-frequency operations and SPI for unusual cases. Immutable thread-safe client configuration; request builders are request-local and not shared. English/Chinese README, AI guidance, runnable examples, Maven publication instructions. Breaking API changes allowed before initial release.
 
-## P0 — Header-based login (primary use case)
-
-- [ ] At most one auth recovery/replay by default. Replay only if body repeatable and operation safe/idempotent under policy. POST/PATCH require explicit opt-in or server-supported idempotency contract. Close old response first. Never replay a non-repeatable stream automatically. Total deadline across login, waits, attempts and backoff.
-
 ## P0 — HTTPS / TLS trust configuration
 
 - [ ] Test trusted CA, self-signed trusted cert, untrusted cert, wrong hostname, expired cert, multiple trust anchors, custom-only/additive, redirect leakage, TLS handshake failure, adapter parity and isolation. Clearly distinguish SSLHandshakeException / certificate validation from auth failure and retry policy.

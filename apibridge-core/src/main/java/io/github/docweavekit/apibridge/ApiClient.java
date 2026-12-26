@@ -175,7 +175,10 @@ public final class ApiClient implements AutoCloseable {
         Payload payload = new Payload(r, b);
         if (auth && session.provider.rejected(r.status, payload)) {
           r.close();
-          if (recovered || !req.replayable()) throw b.fail(AUTH, r.status, null);
+          if (recovered || !req.replayable()) {
+            session.reject(token);
+            throw b.fail(AUTH, r.status, null);
+          }
           recovered = true;
           token = session.get(b, context(b), token);
           continue;

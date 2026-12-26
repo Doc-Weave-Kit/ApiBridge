@@ -110,6 +110,10 @@ final class Session {
     }
   }
 
+  synchronized void reject(Snapshot rejected) {
+    if (current == rejected) current = null;
+  }
+
   synchronized void invalidate(boolean close) {
     closed |= close;
     current = null;

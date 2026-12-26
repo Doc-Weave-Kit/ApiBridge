@@ -33,3 +33,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **17** JDK 11 tests passed for encoded path, repeated queries, omitted nulls, form body and forbidden origins.
 
 - **18** Jackson nested generics, per-call extraction, missing/null/malformed/empty/204 and business rejection verified on JDK 11.
+
+- **10** Verified one recovery, close-before-login, JSON expiry and no automatic POST, PATCH or stream replay. Non-replayable rejection evicts only the matching snapshot.
