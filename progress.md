@@ -49,3 +49,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **19** SPIs complete. Optional application TokenStore decorator has explicit per-origin coordination and eviction responsibilities. Shared stale-version test passed on 8.
 
 - **28** Three 64 MiB JDK 11 benchmark processes completed. See docs/benchmarks.md for raw timings and methodology. Results do not establish a speedup or justify P2 features.
+
+- **20** Typed failure tests passed for timeouts, interruption, ownership, close and login ID/status. Adapter limits and container shutdown are in docs/lifecycle.md.

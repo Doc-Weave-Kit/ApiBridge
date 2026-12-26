@@ -107,6 +107,12 @@ public final class ApiClient implements AutoCloseable {
 
   private AuthenticationProvider.Context context(Budget b) {
     return new AuthenticationProvider.Context() {
+      private int status;
+
+      public ApiException rejectedLogin() {
+        return b.fail(AUTH, status, null);
+      }
+
       public Instant now() {
         return clock.instant();
       }
@@ -117,6 +123,7 @@ public final class ApiClient implements AutoCloseable {
         if (input.json != null) req.json(input.json);
         if (input.form != null) req.form(input.form);
         try (Response r = send(req, b, null)) {
+          status = r.status;
           if (!r.successful()) throw b.fail(AUTH, r.status, null);
           return parse(read(r, b), b, r.status);
         } catch (IOException e) {
@@ -130,7 +137,7 @@ public final class ApiClient implements AutoCloseable {
     ensureOpen(b);
     Headers all = new Headers();
     all.putAll(req.headers);
-    all.putIfAbsent("X-Request-ID", b.id);
+    all.put("X-Request-ID", b.id);
     if (snapshot != null) all.putAll(snapshot.token.headers);
     URI uri = req.uri();
     Response result = null;
@@ -213,6 +220,7 @@ public final class ApiClient implements AutoCloseable {
       } catch (ApiException e) {
         if (!retries || !policy.retry(e.kind)) throw e;
         policy.pause(++b.retries, null, clock, b, e);
+        if (auth) token = session.get(b, context(b), null);
         continue;
       }
       try {
@@ -233,6 +241,7 @@ public final class ApiClient implements AutoCloseable {
           if (!retries || !policy.statuses.test(r.status)) throw last;
           r.close();
           policy.pause(++b.retries, r.header("Retry-After"), clock, b, last);
+          if (auth) token = session.get(b, context(b), null);
           continue;
         }
         if (req.success != null && r.status != 204 && !req.success.test(payload.get()))

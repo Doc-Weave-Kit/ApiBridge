@@ -44,7 +44,9 @@ public final class JdkTransport {
         public void close() throws IOException {
           if (client instanceof AutoCloseable)
             try {
-              ((AutoCloseable) client).close();
+              // Java 21+ close waits for open bodies. Initiate orderly shutdown without blocking
+              // the caller.
+              HttpClient.class.getMethod("shutdown").invoke(client);
             } catch (Exception e) {
               throw new IOException(e);
             }

@@ -28,6 +28,10 @@ public interface AuthenticationProvider {
     Object exchange(LoginRequest request);
 
     Instant now();
+
+    default ApiException rejectedLogin() {
+      return new ApiException(ApiException.Kind.AUTH, "login", 200, null);
+    }
   }
 
   static AuthenticationProvider fixed(String name, String value) {

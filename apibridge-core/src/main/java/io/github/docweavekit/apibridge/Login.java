@@ -173,8 +173,7 @@ public final class Login {
 
       private Token read(Context context, LoginRequest request, String previous) {
         Object json = context.exchange(request);
-        if (!accepted.test(json))
-          throw new ApiException(ApiException.Kind.AUTH, "login", 200, null);
+        if (!accepted.test(json)) throw context.rejectedLogin();
         String token = reader.apply(json);
         Headers headers = new Headers();
         mapped.forEach((name, format) -> headers.put(name, Token.format(format, token)));
