@@ -147,6 +147,10 @@ public final class Request {
     return this;
   }
 
+  public Pages paginate(PaginationStrategy strategy) {
+    return new Pages(this, strategy);
+  }
+
   public Response open() {
     return client.open(this, new Budget(total, cancellation));
   }

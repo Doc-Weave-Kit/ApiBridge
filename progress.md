@@ -37,3 +37,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **10** Verified one recovery, close-before-login, JSON expiry and no automatic POST, PATCH or stream replay. Non-replayable rejection evicts only the matching snapshot.
 
 - **21** Opt-in bounded retries, jitter and Retry-After within the shared budget. Tests passed for exhausted attempts, unsafe writes, long delays and TLS exclusion.
+
+- **22** Four page strategies, lazy iterators, streams and batches. Guard tests passed for no prefetch, repeats, totals and cross-origin links.

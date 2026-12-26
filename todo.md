@@ -15,15 +15,6 @@
 
 ## P1 — Retry, pagination, streaming and observability
 
-- [ ] Lazy pagination: page number, offset, cursor, next URL; configurable page size, start index, records/total/next paths, custom stop predicate; detect repeated cursors/no progress, max pages/records, empty-page handling, cross-origin next URL validation. Iterator/Iterable/AutoCloseable Stream and batch callbacks; sequential bounded memory, no implicit parallelism or prefetch. Example:
-```java
-try (Stream<User> users = client.get("/users")
-        .paginate(pageNumber("page", 1), pageSize("size", 1000),
-                  recordsPath("data.records"), totalPath("data.total"))
-        .stream(User.class)) {
-    users.forEach(this::process);
-}
-```
 - [ ] Streaming JSON arrays via codec, large file download to Path/OutputStream/InputStream, upload file/stream and multipart, progress callbacks with unknown content length support, bounded buffers, cancellation, partial file cleanup or atomic move. Do not close caller-owned output by default. Validate response status before consuming. Optional checksum and resume with validated Range/ETag; no accidental full-memory buffering. Integrate with RowBind via ordinary streams/files/iterators, no hard dependency.
 ```java
 client.get("/reports/export")
