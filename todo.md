@@ -9,10 +9,6 @@
 - [ ] HttpTransport, AuthenticationProvider, TokenStore (optional external store with explicit concurrency semantics), JsonCodec, RetryPolicy, RequestInterceptor, ResponseInterceptor, PaginationStrategy, CancellationCheck (void no-arg callback), typed response/error abstractions. Keep SPI minimal and avoid leaking Apache/Jackson types into core.
 - [ ] Typed errors: transport/connect/read timeout, TLS, HTTP status, auth, business response, JSON mapping, cancellation, retry exhaustion. Retain cause/status/request ID and bounded redacted response excerpts. Connect/read/pool-acquisition and total deadline controls; document adapter limitations. Release every response/stream on success, exception, retry and cancellation; use try-with-resources for streaming. Close semantics and interrupt propagation; no deadlocks on container stop.
 
-## P1 — Retry, pagination, streaming and observability
-
-- [ ] Structured logging/interceptors, request ID, latency, status, retry/auth counts, bytes transferred; pluggable logger/metrics, no mandatory logging framework. Redact Authorization, cookies, configured credential/token headers, sensitive query/body fields and exception excerpts by default. No credential/token logging even on login failures; sanitize debug output and prevent log injection.
-
 ## P2 — Optional extensions
 - [ ] Rate limiting, circuit breaker, bulkheads, async calls using caller-provided/container-managed executor (no implicit unmanaged pool), mTLS, optional pin rotation helpers, optional integrations. Only implement after P0/P1 correctness and benchmark evidence.
 - [ ] Consider declarative interfaces only if real user demand; do not duplicate Feign or turn library into API gateway.

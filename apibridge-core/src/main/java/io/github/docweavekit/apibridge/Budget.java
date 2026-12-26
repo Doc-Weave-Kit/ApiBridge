@@ -6,6 +6,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 final class Budget {
+  int retries, recoveries;
   final String id = UUID.randomUUID().toString();
   final long start = System.nanoTime();
   final long deadline;

@@ -13,6 +13,19 @@ public final class ApiBridge {
 
   public static final class Builder {
     String base, extract;
+    RequestInterceptor before = e -> {};
+    ResponseInterceptor after = e -> {};
+
+    public Builder before(RequestInterceptor interceptor) {
+      before = Objects.requireNonNull(interceptor);
+      return this;
+    }
+
+    public Builder after(ResponseInterceptor interceptor) {
+      after = Objects.requireNonNull(interceptor);
+      return this;
+    }
+
     RetryPolicy retry = RetryPolicy.NONE;
 
     public Builder retry(RetryPolicy policy) {

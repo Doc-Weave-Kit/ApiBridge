@@ -15,6 +15,8 @@ public final class ApiClient implements AutoCloseable {
   final String extract;
   final Predicate<Object> success;
   private final Clock clock;
+  private final RequestInterceptor before;
+  private final ResponseInterceptor after;
   private final RetryPolicy policy;
   private final Session session;
   private final TransportLease lease;
@@ -32,6 +34,8 @@ public final class ApiClient implements AutoCloseable {
     extract = b.extract;
     success = b.success;
     clock = b.clock;
+    before = b.before;
+    after = b.after;
     policy = b.retry;
     session = new Session(b.auth, clock, b.ahead, b.cooldown);
     lease = b.transport.open(connect, origin.base.getHost());
@@ -130,13 +134,17 @@ public final class ApiClient implements AutoCloseable {
     if (snapshot != null) all.putAll(snapshot.token.headers);
     URI uri = req.uri();
     Response result = null;
+    long started = System.nanoTime();
+    before.accept(new ExchangeEvent(b, req, 0, 0, 0, started, null));
     try (InputStream input = req.body == null ? null : req.body.source.open()) {
+      Transfer upload =
+          input == null ? null : new Transfer(input, b, req.uploadProgress, req.body.length);
       WireRequest wire =
           new WireRequest(
               req.method,
               uri,
               all,
-              input == null ? null : new Transfer(input, b, req.uploadProgress, req.body.length),
+              upload,
               req.body == null ? 0 : req.body.length,
               connect,
               req.read,
@@ -144,19 +152,40 @@ public final class ApiClient implements AutoCloseable {
               b.remaining());
       result = Objects.requireNonNull(lease.transport.execute(wire));
       ensureOpen(b);
+      Transfer download = new Transfer(result.body, b, req.progress, Transfer.length(result));
+      int status = result.status;
       return new Response(
-          result.status,
+          status,
           result.headers,
-          new Transfer(result.body, b, req.progress, Transfer.length(result)),
-          null);
+          download,
+          () ->
+              notifyAfter(
+                  new ExchangeEvent(
+                      b,
+                      req,
+                      status,
+                      upload == null ? 0 : upload.count,
+                      download.count,
+                      started,
+                      null)));
     } catch (InterruptedException e) {
+      notifyAfter(new ExchangeEvent(b, req, 0, 0, 0, started, CANCELLED));
       throw b.interrupted(e);
     } catch (IOException e) {
       abort(result, e);
+      notifyAfter(new ExchangeEvent(b, req, 0, 0, 0, started, ApiException.classify(e)));
       throw b.fail(ApiException.classify(e), 0, e);
     } catch (RuntimeException | Error e) {
       abort(result, e);
       throw e;
+    }
+  }
+
+  private void notifyAfter(ExchangeEvent event) {
+    try {
+      after.accept(event);
+    } catch (RuntimeException ignored) {
+      /* diagnostics must not turn a completed write into a failure */
     }
   }
 
@@ -176,14 +205,14 @@ public final class ApiClient implements AutoCloseable {
     Session.Snapshot token = auth ? session.get(b, context(b), null) : null;
     boolean recovered = false;
     boolean retries = policy.attempts > 1 && req.replayable();
-    int retry = 0;
+
     for (; ; ) {
       Response r;
       try {
         r = send(req, b, token);
       } catch (ApiException e) {
         if (!retries || !policy.retry(e.kind)) throw e;
-        policy.pause(++retry, null, clock, b, e);
+        policy.pause(++b.retries, null, clock, b, e);
         continue;
       }
       try {
@@ -195,6 +224,7 @@ public final class ApiClient implements AutoCloseable {
             throw b.fail(AUTH, r.status, null);
           }
           recovered = true;
+          b.recoveries++;
           token = session.get(b, context(b), token);
           continue;
         }
@@ -202,7 +232,7 @@ public final class ApiClient implements AutoCloseable {
           ApiException last = b.fail(HTTP, r.status, null);
           if (!retries || !policy.statuses.test(r.status)) throw last;
           r.close();
-          policy.pause(++retry, r.header("Retry-After"), clock, b, last);
+          policy.pause(++b.retries, r.header("Retry-After"), clock, b, last);
           continue;
         }
         if (req.success != null && r.status != 204 && !req.success.test(payload.get()))

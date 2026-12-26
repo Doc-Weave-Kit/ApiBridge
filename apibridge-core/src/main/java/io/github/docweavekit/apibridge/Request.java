@@ -14,6 +14,7 @@ import java.util.function.*;
 /** Mutable, confined to one caller. Create a fresh request for each operation. */
 public final class Request {
   final ApiClient client;
+  final boolean login;
   final String method;
   String path, extract;
   final Headers headers = new Headers();
@@ -26,6 +27,7 @@ public final class Request {
 
   Request(ApiClient client, String method, String path, boolean login) {
     this.client = client;
+    this.login = login;
     this.path = Objects.requireNonNull(path);
     this.method = method;
     if (!Arrays.asList("GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS").contains(method))
