@@ -4,10 +4,6 @@
 
 - [ ] Fluent API for high-frequency operations and SPI for unusual cases. Immutable thread-safe client configuration; request builders are request-local and not shared. English/Chinese README, AI guidance, runnable examples, Maven publication instructions. Breaking API changes allowed before initial release.
 
-## P0 — HTTPS / TLS trust configuration
-
-- [ ] Test trusted CA, self-signed trusted cert, untrusted cert, wrong hostname, expired cert, multiple trust anchors, custom-only/additive, redirect leakage, TLS handshake failure, adapter parity and isolation. Clearly distinguish SSLHandshakeException / certificate validation from auth failure and retry policy.
-
 ## P0 — Request pipeline and JSON
 
 - [ ] HttpTransport, AuthenticationProvider, TokenStore (optional external store with explicit concurrency semantics), JsonCodec, RetryPolicy, RequestInterceptor, ResponseInterceptor, PaginationStrategy, CancellationCheck (void no-arg callback), typed response/error abstractions. Keep SPI minimal and avoid leaking Apache/Jackson types into core.

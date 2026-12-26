@@ -110,6 +110,10 @@ public final class Tls {
   }
 
   public SSLContext build() {
+    return build(null);
+  }
+
+  SSLContext build(String host) {
     if (supplied != null) {
       if (!pins.isEmpty() || customOnly || !stores.isEmpty()) throw invalid(null);
       return supplied;
@@ -120,7 +124,7 @@ public final class Tls {
       if (!customOnly) managers.add(manager(null));
       if (managers.isEmpty()) throw invalid(null);
       SSLContext context = SSLContext.getInstance("TLS");
-      context.init(null, new TrustManager[] {new Anchors(managers, pins)}, null);
+      context.init(null, new TrustManager[] {new Anchors(managers, pins, host)}, null);
       return context;
     } catch (GeneralSecurityException e) {
       throw invalid(e);
@@ -132,7 +136,10 @@ public final class Tls {
 
     final Set<String> pins;
 
-    Anchors(List<X509TrustManager> managers, Set<String> pins) {
+    final int sanType;
+
+    Anchors(List<X509TrustManager> managers, Set<String> pins, String host) {
+      sanType = host == null ? 0 : (host.contains(":") || host.matches("[0-9.]+") ? 7 : 2);
       this.pins = new HashSet<>(pins);
       this.managers = managers;
     }
@@ -141,7 +148,13 @@ public final class Tls {
         throws CertificateException {
       chain[0].checkValidity();
       Collection<List<?>> sans = chain[0].getSubjectAlternativeNames();
-      if (sans == null || sans.stream().noneMatch(s -> s.get(0).equals(2) || s.get(0).equals(7)))
+      if (sans == null
+          || sans.stream()
+              .noneMatch(
+                  s ->
+                      sanType == 0
+                          ? (s.get(0).equals(2) || s.get(0).equals(7))
+                          : s.get(0).equals(sanType)))
         throw new CertificateException("DNS or IP SAN required");
       if (!pins.isEmpty()) {
         try {

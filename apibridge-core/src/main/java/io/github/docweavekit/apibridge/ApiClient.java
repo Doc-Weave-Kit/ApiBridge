@@ -34,7 +34,7 @@ public final class ApiClient implements AutoCloseable {
     clock = b.clock;
     policy = b.retry;
     session = new Session(b.auth, clock, b.ahead, b.cooldown);
-    lease = b.transport.open(connect);
+    lease = b.transport.open(connect, origin.base.getHost());
   }
 
   JsonCodec codec() {
