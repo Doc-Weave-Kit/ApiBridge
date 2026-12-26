@@ -26,7 +26,7 @@ User user = client.get("/users/{id}")
 ```
 
 - [ ] Lazy login, authenticate(), invalidateToken(), refresh(), unauthenticated request override; fixed token/API key/Basic auth strategies. Login bypasses business auth/recovery pipeline to prevent recursion. Clients/accounts isolated.
-- [ ] Single-flight refresh: immutable token snapshot with generation, atomic publication, one login per client/session key, share result or failure. Stale 401 cannot invalidate newer token. Recheck expiry before refresh; no lock held over network I/O or external callbacks. Bounded interruptible wait, cancellation, failure cooldown, always resolve waiters on failure/close; cancelled waiter does not cancel shared login. Document leader cancellation and invalidation semantics. No publication after close/invalidation; test races. Proactive refresh on demand, no background scheduler.
+
 - [ ] At most one auth recovery/replay by default. Replay only if body repeatable and operation safe/idempotent under policy. POST/PATCH require explicit opt-in or server-supported idempotency contract. Close old response first. Never replay a non-repeatable stream automatically. Total deadline across login, waits, attempts and backoff.
 
 ## P0 — HTTPS / TLS trust configuration

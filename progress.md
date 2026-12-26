@@ -23,3 +23,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **05** Paired header credentials, Basic, body/configuration suppliers and custom provider. JDK 8 login isolation test passed.
 
 - **07** Expiry policies, explicit Instant parser, refresh exchange, rejection predicate and fallback only for rejected refresh. Network and TLS failures propagate. JDK 8 tests passed. Next exercise session races.
+
+- **09** JDK 8 latch tests passed for 100 concurrent callers, failure fan-out, stale rejection, waiter interruption, invalidation and close. Next integrate requests.
