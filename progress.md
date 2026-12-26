@@ -53,3 +53,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **20** Typed failure tests passed for timeouts, interruption, ownership, close and login ID/status. Adapter limits and container shutdown are in docs/lifecycle.md.
 
 - **27** All Maven modules passed on JDK 11, including deterministic clock refresh/fallback and a delayed HTTP 401 race. Core tests also passed on JDK 8. Next bilingual guides and final audit.
+
+- **03** English and Simplified Chinese guides, Maven publication instructions, contributor guidance and a runnable loopback example. QuickstartTest passed and printed Chris.

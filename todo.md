@@ -1,9 +1,5 @@
 # ApiBridge — Development TODO
 
-## 0. Scope and architecture
-
-- [ ] Fluent API for high-frequency operations and SPI for unusual cases. Immutable thread-safe client configuration; request builders are request-local and not shared. English/Chinese README, AI guidance, runnable examples, Maven publication instructions. Breaking API changes allowed before initial release.
-
 ## P2 — Optional extensions
 - [ ] Rate limiting, circuit breaker, bulkheads, async calls using caller-provided/container-managed executor (no implicit unmanaged pool), mTLS, optional pin rotation helpers, optional integrations. Only implement after P0/P1 correctness and benchmark evidence.
 - [ ] Consider declarative interfaces only if real user demand; do not duplicate Feign or turn library into API gateway.
