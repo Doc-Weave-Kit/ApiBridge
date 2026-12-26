@@ -39,3 +39,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **21** Opt-in bounded retries, jitter and Retry-After within the shared budget. Tests passed for exhausted attempts, unsafe writes, long delays and TLS exclusion.
 
 - **22** Four page strategies, lazy iterators, streams and batches. Guard tests passed for no prefetch, repeats, totals and cross-origin links.
+
+- **23** Stream arrays, raw bodies, files and multipart with bounded copying. Verified partial cleanup, output ownership, progress, cancellation and limits. Optional resumable downloads and checksums deferred.

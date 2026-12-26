@@ -6,6 +6,7 @@ import java.io.*;
 import java.lang.reflect.Type;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 import java.util.function.*;
@@ -207,6 +208,83 @@ public final class Request {
           } catch (IOException | IllegalArgumentException e) {
             throw b.fail(JSON, r.status, e);
           }
+        });
+  }
+
+  Progress progress, uploadProgress;
+
+  public Request onProgress(Progress callback) {
+    progress = callback;
+    return this;
+  }
+
+  public Request onUploadProgress(Progress callback) {
+    uploadProgress = callback;
+    return this;
+  }
+
+  public Request file(Path path) throws IOException {
+    body = new Body(() -> Files.newInputStream(path), Files.size(path), true);
+    return this;
+  }
+
+  public Request multipart(Multipart multipart) {
+    body = multipart.body();
+    return contentType(multipart.contentType());
+  }
+
+  public InputStream inputStream() {
+    return open().body;
+  }
+
+  public long downloadTo(OutputStream out) throws IOException {
+    long count = 0;
+    try (Response response = open()) {
+      byte[] bytes = new byte[32768];
+      for (int n; (n = response.body.read(bytes)) != -1; ) {
+        out.write(bytes, 0, n);
+        count += n;
+      }
+    }
+    return count;
+  }
+
+  public long downloadTo(Path path) throws IOException {
+    Path dest = path.toAbsolutePath();
+    Path temp = Files.createTempFile(dest.getParent(), ".apibridge-", ".part");
+    try {
+      long count;
+      try (OutputStream out = Files.newOutputStream(temp)) {
+        count = downloadTo(out);
+      }
+      try {
+        Files.move(temp, dest, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+      } catch (AtomicMoveNotSupportedException unsupported) {
+        Files.move(temp, dest, StandardCopyOption.REPLACE_EXISTING);
+      }
+      return count;
+    } finally {
+      Files.deleteIfExists(temp);
+    }
+  }
+
+  public <T> void forEachJson(Class<T> type, Consumer<T> consumer) {
+    consume(
+        (r, b) -> {
+          try {
+            client
+                .codec()
+                .array(
+                    r.body,
+                    type,
+                    item -> {
+                      b.remaining();
+                      consumer.accept(item);
+                    });
+          } catch (IOException e) {
+            throw b.fail(JSON, r.status, e);
+          }
+          return null;
         });
   }
 }

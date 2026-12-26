@@ -136,7 +136,7 @@ public final class ApiClient implements AutoCloseable {
               req.method,
               uri,
               all,
-              input,
+              input == null ? null : new Transfer(input, b, req.uploadProgress, req.body.length),
               req.body == null ? 0 : req.body.length,
               connect,
               req.read,
@@ -144,7 +144,11 @@ public final class ApiClient implements AutoCloseable {
               b.remaining());
       result = Objects.requireNonNull(lease.transport.execute(wire));
       ensureOpen(b);
-      return result;
+      return new Response(
+          result.status,
+          result.headers,
+          new Transfer(result.body, b, req.progress, Transfer.length(result)),
+          null);
     } catch (InterruptedException e) {
       throw b.interrupted(e);
     } catch (IOException e) {
