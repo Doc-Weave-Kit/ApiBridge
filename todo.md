@@ -1,7 +1,7 @@
 # ApiBridge — Development TODO
 
 ## 0. Scope and architecture
-- [ ] Java 8 compatible core, Java 11+ transport in separate module. Maven modules: apibridge-core, apibridge-httpclient4, apibridge-httpclient5, apibridge-jdk11, apibridge-jackson; optional convenience bundle. Core zero third-party dependencies; use existing HTTP transports and Jackson, never reimplement TLS, connection pooling or JSON.
+
 - [ ] Independent of Spring, RowBind, SheetWeave and PdfWeave; optional integration only. Synchronous caller-thread execution by default; no internal scheduler or unmanaged background thread. Explicit ownership of transport/executor; close only owned resources. Support Tomcat, Liberty and standalone execution.
 - [ ] Fluent API for high-frequency operations and SPI for unusual cases. Immutable thread-safe client configuration; request builders are request-local and not shared. English/Chinese README, AI guidance, runnable examples, Maven publication instructions. Breaking API changes allowed before initial release.
 

@@ -1,0 +1,7 @@
+# ApiBridge progress
+
+Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main to resume. Numbers below refer to the original roadmap at 6d0ad96. Each checkpoint removes its own item. Run `mvn verify` on JDK 11+ from the root. Until verification lands, individual compile checks do not establish adapter parity.
+
+## Checkpoints
+
+- **01** Five Maven modules. Core has no runtime dependencies. Release targets 8 and 11. Next implement transport contracts.
