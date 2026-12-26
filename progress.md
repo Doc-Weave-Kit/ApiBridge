@@ -19,3 +19,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **15** JDK, Apache 4 and 5 factories share TLS policy, disable redirects, and reject TLS settings for borrowed transports. Compiled all three. Next auth primitives.
 
 - **06** Nested paths, array indexes, strict placeholders, multiple header mappings and header validation. JDK 8 tests passed.
+
+- **05** Paired header credentials, Basic, body/configuration suppliers and custom provider. JDK 8 login isolation test passed.

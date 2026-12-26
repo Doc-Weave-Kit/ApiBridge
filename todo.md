@@ -24,7 +24,6 @@ User user = client.get("/users/{id}")
     .extract("data")
     .as(User.class);
 ```
-- [ ] POST default login method, no body unless configured; other HTTP methods configurable. Arbitrary credential header names, credentials supplier evaluated only on login/refresh, paired values read atomically. Convenience overloads for arbitrary login headers and suppliers, JSON/form body, HTTP Basic, custom AuthenticationProvider, custom login request/response extractor. Credentials must never leak into business requests.
 
 - [ ] Optional expiresInPath (seconds default, configurable units), expiresAtPath with explicit parser/time zone, fixed TTL, refreshAhead and injectable Clock. Unknown expiry: cache until authentication rejection or manual invalidation. Do not assume JWT. Optional refresh endpoint/refresh token; configurable fallback to login. Login success checks HTTP and business JSON codes. Default 401 triggers auth recovery; 403 not default; custom status/body predicates supported. Network timeout is not token expiry.
 - [ ] Lazy login, authenticate(), invalidateToken(), refresh(), unauthenticated request override; fixed token/API key/Basic auth strategies. Login bypasses business auth/recovery pipeline to prevent recursion. Clients/accounts isolated.
