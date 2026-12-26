@@ -5,3 +5,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 ## Checkpoints
 
 - **01** Five Maven modules. Core has no runtime dependencies. Release targets 8 and 11. Next implement transport contracts.
+
+- **02** Synchronous transport and response ownership contracts compiled with JDK 8. No framework or executor required. Next TLS.

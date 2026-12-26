@@ -2,7 +2,6 @@
 
 ## 0. Scope and architecture
 
-- [ ] Independent of Spring, RowBind, SheetWeave and PdfWeave; optional integration only. Synchronous caller-thread execution by default; no internal scheduler or unmanaged background thread. Explicit ownership of transport/executor; close only owned resources. Support Tomcat, Liberty and standalone execution.
 - [ ] Fluent API for high-frequency operations and SPI for unusual cases. Immutable thread-safe client configuration; request builders are request-local and not shared. English/Chinese README, AI guidance, runnable examples, Maven publication instructions. Breaking API changes allowed before initial release.
 
 ## P0 — Header-based login (primary use case)
