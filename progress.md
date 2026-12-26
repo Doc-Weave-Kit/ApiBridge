@@ -27,3 +27,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **09** JDK 8 latch tests passed for 100 concurrent callers, failure fan-out, stale rejection, waiter interruption, invalidation and close. Next integrate requests.
 
 - **04** Full fluent header login and typed extraction compiled with JDKs 8 and 11. Next verify actual request paths and replay.
+
+- **08** JDK 11 lifecycle test passed for lazy, eager, refresh, manual invalidation and anonymous calls. Login does not inherit business headers.

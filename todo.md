@@ -6,8 +6,6 @@
 
 ## P0 — Header-based login (primary use case)
 
-- [ ] Lazy login, authenticate(), invalidateToken(), refresh(), unauthenticated request override; fixed token/API key/Basic auth strategies. Login bypasses business auth/recovery pipeline to prevent recursion. Clients/accounts isolated.
-
 - [ ] At most one auth recovery/replay by default. Replay only if body repeatable and operation safe/idempotent under policy. POST/PATCH require explicit opt-in or server-supported idempotency contract. Close old response first. Never replay a non-repeatable stream automatically. Total deadline across login, waits, attempts and backoff.
 
 ## P0 — HTTPS / TLS trust configuration
