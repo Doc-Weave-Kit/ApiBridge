@@ -33,7 +33,6 @@ User user = client.get("/users/{id}")
 
 ## P0 — HTTPS / TLS trust configuration
 
-- [ ] Explicit development-only escape hatch trustAllCertificates() (disables certificate-chain trust verification; hostname verification remains enabled) and separately named disableHostnameVerification() (dangerous). Require explicit opt-in, prominent documentation/warning without secrets; secure defaults, never automatically enable either or infer from environment. Consider omitting unsafe options if not necessary; prefer importing peer CA/certificate for production. HTTPS default for credential-bearing endpoints; reject HTTPS-to-HTTP downgrade and prevent credentials/tokens forwarding on cross-origin redirects. Login and business transport use the same TLS policy unless explicitly separate.
 - [ ] TLS settings applied consistently by HttpClient 4/5 and JDK 11 adapters. Externally supplied transport must declare/own TLS configuration or reject incompatible builder options; never silently ignore them. Preserve hostname checks for custom SSLContext. Optional mTLS keyStore/keyManager support later (P2). Use supported secure protocol defaults, no blanket legacy protocol enablement.
 - [ ] Test trusted CA, self-signed trusted cert, untrusted cert, wrong hostname, expired cert, multiple trust anchors, custom-only/additive, redirect leakage, TLS handshake failure, adapter parity and isolation. Clearly distinguish SSLHandshakeException / certificate validation from auth failure and retry policy.
 
