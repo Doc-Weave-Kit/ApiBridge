@@ -47,3 +47,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **24** Allowlisted attempt events on start and release, with counts, timing and request ID. Login privacy and log-injection tests passed. No raw excerpts.
 
 - **19** SPIs complete. Optional application TokenStore decorator has explicit per-origin coordination and eviction responsibilities. Shared stale-version test passed on 8.
+
+- **28** Three 64 MiB JDK 11 benchmark processes completed. See docs/benchmarks.md for raw timings and methodology. Results do not establish a speedup or justify P2 features.
