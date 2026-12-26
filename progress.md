@@ -21,3 +21,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **06** Nested paths, array indexes, strict placeholders, multiple header mappings and header validation. JDK 8 tests passed.
 
 - **05** Paired header credentials, Basic, body/configuration suppliers and custom provider. JDK 8 login isolation test passed.
+
+- **07** Expiry policies, explicit Instant parser, refresh exchange, rejection predicate and fallback only for rejected refresh. Network and TLS failures propagate. JDK 8 tests passed. Next exercise session races.
