@@ -5,25 +5,6 @@
 - [ ] Fluent API for high-frequency operations and SPI for unusual cases. Immutable thread-safe client configuration; request builders are request-local and not shared. English/Chinese README, AI guidance, runnable examples, Maven publication instructions. Breaking API changes allowed before initial release.
 
 ## P0 — Header-based login (primary use case)
-- [ ] First-class concise API (proposed names, refine during implementation):
-```java
-ApiClient client = ApiBridge.builder()
-    .baseUrl("https://example.com")
-    .transport(transport)
-    .jsonCodec(jacksonCodec)
-    .auth(login("/api/login")
-        .credentialsHeaders("username", "password",
-            () -> credentials(secretStore.username(), secretStore.password()))
-        .tokenPath("data.token")
-        .tokenHeader("Authorization", "Bearer %s")
-        .build())
-    .build();
-
-User user = client.get("/users/{id}")
-    .path("id", 1001)
-    .extract("data")
-    .as(User.class);
-```
 
 - [ ] Lazy login, authenticate(), invalidateToken(), refresh(), unauthenticated request override; fixed token/API key/Basic auth strategies. Login bypasses business auth/recovery pipeline to prevent recursion. Clients/accounts isolated.
 

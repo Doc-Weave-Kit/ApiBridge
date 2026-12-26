@@ -25,3 +25,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **07** Expiry policies, explicit Instant parser, refresh exchange, rejection predicate and fallback only for rejected refresh. Network and TLS failures propagate. JDK 8 tests passed. Next exercise session races.
 
 - **09** JDK 8 latch tests passed for 100 concurrent callers, failure fan-out, stale rejection, waiter interruption, invalidation and close. Next integrate requests.
+
+- **04** Full fluent header login and typed extraction compiled with JDKs 8 and 11. Next verify actual request paths and replay.
