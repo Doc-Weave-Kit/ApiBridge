@@ -9,3 +9,5 @@ Use the remaining checkboxes in [todo.md](todo.md) and the latest commit on main
 - **02** Synchronous transport and response ownership contracts compiled with JDK 8. No framework or executor required. Next TLS.
 
 - **11** Per-client TLS context uses platform trust plus explicit private anchors. Hostname validation delegated to adapters. JDK 8 compile passed.
+
+- **12** Trust sources include PEM/DER streams, paths, KeyStore, password-protected stores and an exclusive SSLContext. JDK 8 isolation and invalid-input tests passed.
