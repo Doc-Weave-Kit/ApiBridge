@@ -123,3 +123,7 @@ Buffered reads default to 8 MiB. Use `maxResponseBytes` to adjust. A JSON succes
 Authentication recovery has one replay. Transient retries are off by default. Opt in with `retry(RetryPolicy.bounded(3, Duration.ofMillis(100), Duration.ofSeconds(2)))`. This allows three transient attempts, jitter and Retry-After for 429, 502, 503, 504 and selected I/O failures. GET, HEAD, OPTIONS, PUT and DELETE require repeatable bodies. Only opt into POST or PATCH replay via `allowReplay()` when the service handles duplicates, for example with a stable idempotency key. One-shot streams are never replayed by the library. An ambiguous network failure can still mean a write succeeded.
 
 Use `cancellation(() -> checkCancelled())` to throw on cancellation. Use `before` and `after` for structured per-attempt metadata. An after event measures through response release, excluding subsequent mapping work where the body was already released. URLs, headers, bodies and raw exception messages are omitted. Avoid wire logging. See [timeouts and ownership](docs/lifecycle.md) for blocking I/O limits and [contributor guidance](AGENTS.md) for build and publication steps.
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE). Third-party components retain their respective licenses. Earlier MIT-licensed versions retain their original terms; see the [previous license](docs/previous-license-mit.txt).
