@@ -127,3 +127,5 @@ Use `cancellation(() -> checkCancelled())` to throw on cancellation. Use `before
 ## License
 
 This project is licensed under the [Apache License 2.0](LICENSE). Third-party components retain their respective licenses. Earlier MIT-licensed versions retain their original terms; see the [previous license](docs/previous-license-mit.txt).
+
+`request.download().to(path).execute()` defers the same download until execution and returns the byte count.

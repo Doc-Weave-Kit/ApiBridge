@@ -2,11 +2,10 @@
 
 ## P1 — Download and archive extraction
 
-Goal: extend the existing synchronous, streaming HTTP download workflow with built-in, independently reusable JDK-based archive extraction and optional third-party format extensions. Target Java 8 for core and extension modules. Preserve existing authentication, TLS, retry, cancellation, and download behavior. No implementation has been completed for this section yet.
+See progress.md for verified increments.
 
 ### 1. Public API and compatibility
 
-- [ ] Preserve the existing terminal `request.downloadTo(Path)` and `downloadTo(OutputStream)` semantics, signatures, staging, and stream ownership. Do not silently turn either into a deferred operation.
 - [ ] Add a deferred `request.download()` builder with `to(Path)`, optional extraction configuration and a terminal execution method. All options are configured before network I/O. A download-only builder may return a DownloadResult; use a distinct typed extraction builder after `extractTo(Path)` so its `execute()` returns ExtractResult without unchecked casts.
 - [ ] Support the following public usage (proposed API names; finalize consistently during implementation):
 
@@ -58,7 +57,6 @@ ExtractResult local = Archives.open(Paths.get("report.7z"))
 - [ ] Treat TAR+compression (e.g. tar.gz/tgz, tar.xz) as two layers by default: one-layer mode yields the TAR; recursive mode yields its entries. Normalize common shorthand suffixes. Document this explicitly, including depth accounting; an explicit compound-format convenience can be considered later rather than hiding recursion.
 - [ ] Add conflict policies FAIL (default), OVERWRITE, SKIP, RENAME. RENAME uses deterministic suffixes (data_1.csv, data_2.csv), preserving extension; check staged and existing targets. Report skipped/renamed/replaced files. Do not overwrite the root source, intermediate working files, directories, or links. Detect duplicate archive entries, case-insensitive filesystem collisions and file/directory conflicts. Do not silently drop data.
 - [ ] Add depth-limit policies KEEP (retain and report the unexpanded archive as an output) and FAIL. A result with retained archives is explicitly incomplete, not reported as fully recursively extracted. With KEEP, do not automatically delete root on partial recursive extraction; document the interaction with delete policy. Single-layer mode is a successful intentional mode.
-- [ ] Provide immutable ExtractLimits builder and validated options; builders are per-operation, not concurrently mutable. Avoid new unmanaged threads or executor pools.
 
 ### 2. Module and dependency design
 
@@ -70,12 +68,14 @@ ExtractResult local = Archives.open(Paths.get("report.7z"))
 - [ ] Integrate Maven reactor/dependency management, public package names, extension service registration and build/distribution metadata. Test core alone (standalone ZIP/GZIP), HTTP transport plus core without any archive extension, and full deployment with commons adapters. Verify no commons-compress/XZ dependency is transitively introduced into core or existing transports. Test extension discovery under different classloaders, explicit registration, duplicate registrations and missing-extension errors.
 - [ ] Implement independent ArchiveExtractor/ArchiveCodec SPI in core with format probing, sequential/random-access extraction and entry metadata (name, type, size if known, compressed size if known). Engine alone owns path resolution, conflict checks, output streams, counters, cancellation and deletion; codecs must not bypass it with arbitrary filesystem writes.
 
+
 ### 3. Supported formats and recognition
 
 - [ ] First release: built-in ZIP (.zip) and GZIP (.gz); optional extension for 7Z (.7z), TAR (.tar), BZIP2 (.bz2), XZ (.xz), and composite TAR+GZIP (.tar.gz, .tgz), TAR+XZ (.tar.xz, .txz), TAR+BZIP2 (.tar.bz2, .tbz2) via composition. Core alone can decompress the outer GZIP layer of TAR+GZIP to TAR, but recursive TAR extraction requires the extension. RAR, split volumes and archive creation are out of scope initially; encrypted archives/password support is deferred and must fail explicitly.
 - [ ] Detect formats using bounded magic/signature probing plus format-specific validation and safe extension fallback where needed (TAR variants). Handle mismatches deterministically, avoid consuming bytes from a non-resettable stream, distinguish unsupported format from corrupt archive. Root extraction of unsupported input fails clearly; nested unknown ordinary files remain ordinary outputs; recognized but unsupported/corrupt archive candidates fail by default rather than silently claiming complete extraction.
 - [ ] Protect ZIP-based ordinary files (XLSX, DOCX, PPTX, JAR, WAR, EPUB, ODF, etc.) from automatic expansion; use extension plus bounded container markers where appropriate, not raw ZIP magic alone. Default protected nested files are terminal outputs. Provide a deliberate opt-in policy for additional formats/protected containers if needed.
 - [ ] ZIP: use JDK ZipFile or an appropriate streaming implementation with charset configuration and integrity checks; verify CRC/declared size when available. Account for ZIP64 and reject unsupported methods cleanly. Assess symlink metadata limitations in the JDK; never create symlinks, and document or explicitly reject entries if classification cannot be safely performed. GZIP: stream with GZIPInputStream, validate trailer, support documented concatenated-member behavior; derive filename from safe archive basename, not untrusted header paths. 7Z: use seekable file/channel and sequential entry traversal, including solid archives, with decoder memory limits when supported. TAR: handle common PAX/GNU long names safely; reject links, devices, FIFOs and unsafe/sparse entries unless explicitly supported. Do not implement compression algorithms from scratch.
+
 
 ### 4. Extraction engine, paths and resource limits
 
@@ -92,6 +92,7 @@ ExtractResult local = Archives.open(Paths.get("report.7z"))
 - [ ] Use cancellation checks during download, probing, between entries, within copy loops, before publication and before source cleanup. Reuse request cancellation for both phases and offer local extraction cancellation. Preserve interrupt status and propagate cancellation consistently. Define commit point: cancellation before it aborts; after it report committed result and cleanup outcome rather than falsely reporting a rollback. No background work.
 - [ ] Keep HTTP request timeout/retry semantics unchanged: request timeout applies to download, not implicitly extraction. Consider an explicit overall/extraction timeout, enforced cooperatively; document blocking codec/I/O limitations. A successful HTTP download must not be re-requested merely because extraction fails; retain root for local retry.
 
+
 ### 5. Publication, conflict handling and source cleanup
 
 - [ ] Extract and validate all required entries into private staging before final publication. Preflight conflicts against existing targets, then recheck at publish time. Use same-filesystem staging and atomic individual moves where supported. For a new output directory, prefer an atomic directory move when possible. For an existing directory, do not promise atomic multi-file commits: implement a rollback journal for newly created files and backups of overwritten files, with explicit reporting of any rollback failure and recovery paths. Document crash-consistency limitations; never silently destroy existing files.
@@ -101,12 +102,14 @@ ExtractResult local = Archives.open(Paths.get("report.7z"))
 - [ ] Only delete original root after the requested extraction fully succeeds, all final outputs are committed and cancellation is checked at the commit boundary. Do not delete root on partial recursive results or failed source identity validation. For downloaded files, distinguish successful download followed by failed extraction. For caller-owned local archives, deletion requires explicit opt-in; verify identity/path before deleting and avoid deleting a replaced source. Report source deletion failure separately from extraction success; never misrepresent an already committed result.
 - [ ] Source/target file paths in logs must follow existing ApiBridge sensitive-data policy. No credentials, response payloads or raw sensitive exception details in automatic logs.
 
+
 ### 6. Results, progress and errors
 
 - [ ] Immutable ExtractResult: getFiles() (final ordinary files), getExtractedArchives() (provenance/metadata, not necessarily paths that still exist), getDeletedSources(), getRetainedArchives(), getSkippedFiles(), getRenamedFiles(), getTotalBytes() (cumulative decoded bytes including intermediates), getOutputBytes() (actual final output ledger bytes subject to maxOutputBytes), peak working bytes, getElapsedMillis(), completion status, download metadata/root path where applicable, and cleanup/publication warnings. Distinguish complete extraction, incomplete depth-limited output, and successful extraction with cleanup warnings. Use Path for existing outputs and immutable descriptors for virtual/deleted entries; no dangling paths advertised as usable files. Define ordering and collision result semantics.
 - [ ] Support extraction callbacks `onFileExtracted(...)` and `onProgress(...)`, with explicit staging-vs-committed semantics: progress may describe staged work; file callback exposing final paths fires only after commit. Progress contains phase (download/extract/publish/cleanup), cumulative bytes, entry/file count, current archive/entry and depth; unknown totals represented explicitly, never fabricate percentages. Reuse existing download progress callback independently and throttle extraction progress; do not call user callbacks per byte. Define callback exceptions and cancellation semantics; post-commit callback errors cannot undo committed files.
 - [ ] Add meaningful typed errors for invalid input, unsupported/corrupt formats, security/path rejection, conflict, resource limit, cancellation, I/O/publication, and cleanup failures. Preserve causal exceptions and stage, and provide retained root path plus recovery information where appropriate. Keep compatibility with ApiBridge's existing error conventions.
 - [ ] Document per-execution state, thread safety and ownership: shared immutable engine/codec factories; fresh decoder/channel/context per execution; no global mutable task state. Concurrent jobs targeting separate directories are supported; concurrent writes to overlapping destinations must be serialized by caller or safely rejected/handled, not advertised as safe by default.
+
 
 ### 7. Verification and delivery
 
@@ -116,6 +119,7 @@ ExtractResult local = Archives.open(Paths.get("report.7z"))
 - [ ] Large-file benchmarks: generated CSV archives, including ZIP -> multiple GZ, under a constrained heap; measure download/extraction time, throughput, peak heap, staging disk consumption and cancellation responsiveness. Compare with raw JDK/Commons codec baseline; avoid speculative micro-optimizations. Record environment and actual measurements, not invented claims. Test concurrent independent jobs and bounded resource ownership.
 - [ ] Run Maven reactor verification, Java 8 compatibility checks for core and archive-commons and Java 11+ transport integration. Verify license notices, dependency footprint, packaging and ServiceLoader metadata. Update English README, Chinese README, runnable examples, API docs, limitations, security defaults, module dependency examples and progress.md. Include the end-to-end download -> recursive flatten -> RowBind import example without making RowBind a dependency.
 - [ ] Work in resumable, tested increments: (1) contracts and builder compatibility; (2) common secure engine and local ZIP/GZIP directly in core; (3) recursion/flatten/conflict/cleanup and publication; (4) optional commons adapters depending directly on core; (5) download integration; (6) verification, benchmarks and docs. Commit completed increments separately; update progress.md and remove completed TODO items only after verified. If a requirement needs design changes, record them explicitly. Do not expand scope into compression creation, FTP clients or generic workflow orchestration.
+
 
 ## P2 — Optional extensions
 - [ ] Rate limiting, circuit breaker, bulkheads, async calls using caller-provided/container-managed executor (no implicit unmanaged pool), mTLS, optional pin rotation helpers, optional integrations. Only implement after P0/P1 correctness and benchmark evidence.

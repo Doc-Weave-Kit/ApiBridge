@@ -239,6 +239,10 @@ public final class Request {
     return open().body;
   }
 
+  public Download download() {
+    return new Download(this, null);
+  }
+
   public long downloadTo(OutputStream out) throws IOException {
     long count = 0;
     try (Response response = open()) {

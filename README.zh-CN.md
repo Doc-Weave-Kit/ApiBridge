@@ -137,3 +137,5 @@ client.get("/export").timeout(Duration.ofMinutes(10))
 ## 基准测试
 
 三轮 JDK 11 本地测试均在 64 MiB 堆下完成 50 万行模拟分页和 128 MiB 模拟流式下载。每轮 100 个调用者同时检查过期令牌，仅一次加载。原生 JDK 客户端与 ApiBridge 的耗时顺序在不同轮次发生变化，无法据此认定性能提升。参见[原始数据与复现方法](docs/benchmarks.md)。
+
+`request.download().to(path).execute()` 在执行时才下载，返回字节数。

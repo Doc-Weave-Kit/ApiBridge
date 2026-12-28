@@ -53,6 +53,10 @@ public class StreamTest {
           };
       assertEquals(100000, c.get("/").downloadTo(out));
       assertEquals(4, releases.get());
+      Download job = c.get("/").download().to(dest);
+      assertEquals(4, releases.get());
+      assertEquals(100000, job.execute());
+      assertEquals(5, releases.get());
     } finally {
       Files.deleteIfExists(dest);
       Files.delete(dir);
