@@ -4,6 +4,19 @@
 
 ApiBridge is a synchronous Java client for services that exchange login headers for a token. Reuse one client per origin and account. Callers share a session and connection pool. Each call gets a fresh request builder.
 
+
+## Download a custom source bundle
+
+Open [Actions → Build JARs and standalone sources](https://github.com/Doc-Weave-Kit/ApiBridge/actions/workflows/build.yml), choose **Run workflow**, and select any of the five extension checkboxes. Core is always included. Download the artifact and extract `apibridge-custom-standalone-sources.zip`. Copy the Java package directories into `src/main/java`, and any `resources/` contents into `src/main/resources`. Provide the selected extensions' external dependencies yourself. Selecting JDK11 requires Java 11+; otherwise Java 8+ is supported. Selecting no extensions produces a core-only custom ZIP.
+
+Manual runs also retain each module's standalone ZIP and all ordinary JARs. Push/tag builds produce only JARs and checksums. To package locally after `mvn clean verify`:
+
+```sh
+BUILD_SOURCES=true SOURCE_MODULES=jackson,httpclient4 python3 tools/package-artifacts.py
+```
+
+Internal dependencies are recursively included once; conflicting file paths fail the build. Test-only dependencies and third-party sources are excluded.
+
 ## Run locally
 
 Use a full JDK 11+ including keytool and Maven 3.9. The tests create temporary certificates and listen on loopback. The second command runs just the login example and prints `Chris`.
