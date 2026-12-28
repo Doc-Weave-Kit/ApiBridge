@@ -13,6 +13,7 @@
   </licenses>
   <modules>
     <module>apibridge-core</module>
+    <module>apibridge-archive-commons</module>
     <module>apibridge-jackson</module>
     <module>apibridge-httpclient4</module>
     <module>apibridge-httpclient5</module>

@@ -146,3 +146,7 @@ sources, a 15 GiB ZIP holding four GZ files (16 GiB) and a 1 GiB CSV produces 17
 one pass. Recursing to 19.5 GiB of CSV plus 1 GiB fails at 20.5 GiB. Exactly 19 + 1 GiB
 succeeds. Staging and cumulative decoded bytes have independent limits. Serialize writes to
 overlapping trees. Only delete sources you own.
+
+Add `io.github.doc-weave-kit:apibridge-archive-commons:0.1.0-SNAPSHOT` for TAR, 7Z, XZ and BZIP2.
+Compressed TAR counts as two layers. For example, one pass over a TGZ produces a TAR, and
+recursive mode reads the TAR using the optional module. No archive extension is needed for ZIP/GZIP.

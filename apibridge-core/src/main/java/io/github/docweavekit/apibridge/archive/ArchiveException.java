@@ -25,6 +25,10 @@ public final class ArchiveException extends IOException {
   public final Path root;
   private final List<Path> recovery = new ArrayList<>();
 
+  public ArchiveException(Kind kind, String reason, Throwable cause) {
+    this(kind, reason, null, null, cause);
+  }
+
   public ArchiveException(Kind kind, String reason) {
     this(kind, reason, null, null, null);
   }

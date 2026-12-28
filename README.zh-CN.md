@@ -154,3 +154,6 @@ ExtractResult result = Archives.open(Paths.get("report.zip"))
 默认只解一层、保留目录和源文件，遇到冲突报错。假设 15 GiB ZIP 包含四个总计 16 GiB 的 GZ 和一个 1 GiB CSV。
 启用删除已展开源文件时，单层输出为 17 GiB。递归后若四份 CSV 共 19.5 GiB，合计 20.5 GiB，触发回滚。
 若为 19 GiB，合计恰好 20 GiB，允许通过。临时占用和累计解码量分别计费。目标目录重叠时由调用方串行执行，只删除自己拥有的源文件。
+
+TAR、7Z、XZ 和 BZIP2 需要添加 `io.github.doc-weave-kit:apibridge-archive-commons:0.1.0-SNAPSHOT`。
+压缩的 TAR 计两层，例如 TGZ 只解一层时得到 TAR，递归展开 TAR 才需要扩展。ZIP/GZIP 无需该模块。
