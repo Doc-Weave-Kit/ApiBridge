@@ -4,6 +4,19 @@
 
 ApiBridge 适用于先向登录接口发送账号密码、从 JSON 中提取令牌，再调用业务接口的 Java 项目。每个服务和账号复用一个客户端。并发请求共享令牌和连接池，每次调用创建独立的请求对象。
 
+
+## 下载自定义源码包
+
+进入 [GitHub Actions](https://github.com/Doc-Weave-Kit/ApiBridge/actions/workflows/build.yml)，选择 **Run workflow**，勾选需要的扩展模块。Core 自动包含且只合并一次。下载 Artifacts 中的 `apibridge-custom-standalone-sources.zip`，将 Java 包目录复制至 `src/main/java`，如有 `resources/` 则复制其内容至 `src/main/resources`。第三方依赖由使用者提供。选择 JDK11 模块时需要 Java 11+，否则支持 Java 8+；不选扩展时只包含 Core。
+
+手动运行仍提供各模块独立源码包及普通 JAR；Push/Tag 自动运行仅生成 JAR 和校验文件。本地执行 `mvn clean verify` 后可运行：
+
+```sh
+BUILD_SOURCES=true SOURCE_MODULES=jackson,httpclient4 python3 tools/package-artifacts.py
+```
+
+内部生产依赖递归去重，重复文件路径报错，不包含测试依赖及第三方源码。
+
 ## 构建与使用
 
 使用完整的 JDK 11 或以上版本，以及 Maven 3.9。测试会调用 keytool 生成临时证书，并启动本地 HTTP 和 HTTPS 服务。第二条命令只运行登录示例，成功后输出 `Chris`。第三条命令将快照安装到本机 Maven 仓库。
