@@ -31,6 +31,7 @@ Run `mvn install` from the repository root to use the snapshot locally. Add one 
 | Artifact | Minimum Java | Entry point |
 | --- | --- | --- |
 | apibridge-core | 8 | `ApiBridge.builder()`, no third-party runtime dependencies |
+| apibridge-archive-commons | 8 | Optional TAR, 7Z, BZIP2 and XZ provider |
 | apibridge-httpclient4 | 8 | `Apache4.factory()` |
 | apibridge-httpclient5 | 8 | `Apache5.factory()` |
 | apibridge-jdk11 | 11 | `JdkTransport.factory()` or `factory(executor)` |
@@ -124,17 +125,16 @@ Authentication recovery has one replay. Transient retries are off by default. Op
 
 Use `cancellation(() -> checkCancelled())` to throw on cancellation. Use `before` and `after` for structured per-attempt metadata. An after event measures through response release, excluding subsequent mapping work where the body was already released. URLs, headers, bodies and raw exception messages are omitted. Avoid wire logging. See [timeouts and ownership](docs/lifecycle.md) for blocking I/O limits and [contributor guidance](AGENTS.md) for build and publication steps.
 
-## License
-
-This project is licensed under the [Apache License 2.0](LICENSE). Third-party components retain their respective licenses. Earlier MIT-licensed versions retain their original terms; see the [previous license](docs/previous-license-mit.txt).
+## Downloads and archives
 
 `request.download().to(path).execute()` defers the same download until execution and returns the byte count.
 ZIP/GZIP codecs are built in. ArchiveCodec providers are loaded only for additional formats.
 
-## Local archives
+### Local archives
 
 ```java
 import io.github.docweavekit.apibridge.archive.*;
+import java.nio.file.Paths;
 // In a method that throws IOException
 ExtractResult result = Archives.open(Paths.get("report.zip"))
     .extractTo(Paths.get("output")).recursive().flatten().deleteSource()
@@ -151,7 +151,7 @@ Add `io.github.doc-weave-kit:apibridge-archive-commons:0.1.0-SNAPSHOT` for TAR, 
 Compressed TAR counts as two layers. For example, one pass over a TGZ produces a TAR, and
 recursive mode reads the TAR using the optional module. No archive extension is needed for ZIP/GZIP.
 
-## Download and extract
+### Download and extract
 
 ```java
 ExtractResult result = client.get("/export").download().to(Paths.get("report.zip"))
@@ -160,3 +160,13 @@ ExtractResult result = client.get("/export").download().to(Paths.get("report.zip
 
 All options are applied before the first request. A completed download survives extraction failure.
 Retry locally with `Archives.open(resultPath)`. A request deadline ends with the download.
+
+Default limits include 50 GiB each for decoded and working bytes, depth 10, 10,000 entries
+and a separate 30-minute extraction deadline. Check the result for incomplete expansion
+and cleanup warnings. Reserve an exclusive output tree. Use OS isolation for hostile inputs.
+
+[Extraction options, recovery and RowBind import](docs/archives.md) · [Benchmark](docs/benchmarks.md)
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE). Third-party components retain their respective licenses. Earlier MIT-licensed versions retain their original terms; see the [previous license](docs/previous-license-mit.txt).

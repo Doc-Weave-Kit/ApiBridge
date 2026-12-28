@@ -32,6 +32,7 @@ mvn install
 | 模块 | 最低 Java 版本 | 入口 |
 | --- | --- | --- |
 | apibridge-core | 8 | `ApiBridge.builder()`，无第三方运行依赖 |
+| apibridge-archive-commons | 8 | 可选压缩格式扩展，自动发现 |
 | apibridge-httpclient4 | 8 | `Apache4.factory()` |
 | apibridge-httpclient5 | 8 | `Apache5.factory()` |
 | apibridge-jdk11 | 11 | `JdkTransport.factory()`，可传入容器管理的执行器 |
@@ -138,13 +139,16 @@ client.get("/export").timeout(Duration.ofMinutes(10))
 
 三轮 JDK 11 本地测试均在 64 MiB 堆下完成 50 万行模拟分页和 128 MiB 模拟流式下载。每轮 100 个调用者同时检查过期令牌，仅一次加载。原生 JDK 客户端与 ApiBridge 的耗时顺序在不同轮次发生变化，无法据此认定性能提升。参见[原始数据与复现方法](docs/benchmarks.md)。
 
+## 下载与压缩包
+
 `request.download().to(path).execute()` 在执行时才下载，返回字节数。
 内置 ZIP/GZIP，仅在需要其他格式时查找 ArchiveCodec 扩展。
 
-## 本地解压
+### 本地解压
 
 ```java
 import io.github.docweavekit.apibridge.archive.*;
+import java.nio.file.Paths;
 // 在声明 throws IOException 的方法内执行
 ExtractResult result = Archives.open(Paths.get("report.zip"))
     .extractTo(Paths.get("output")).recursive().flatten().deleteSource()
@@ -158,7 +162,7 @@ ExtractResult result = Archives.open(Paths.get("report.zip"))
 TAR、7Z、XZ 和 BZIP2 需要添加 `io.github.doc-weave-kit:apibridge-archive-commons:0.1.0-SNAPSHOT`。
 压缩的 TAR 计两层，例如 TGZ 只解一层时得到 TAR，递归展开 TAR 才需要扩展。ZIP/GZIP 无需该模块。
 
-## 下载并解压
+### 下载并解压
 
 ```java
 ExtractResult result = client.get("/export").download().to(Paths.get("report.zip"))
@@ -167,3 +171,14 @@ ExtractResult result = client.get("/export").download().to(Paths.get("report.zip
 
 所有配置都在首次请求前生效。下载成功后若解压失败，会保留下载文件，可以通过 `Archives.open(resultPath)` 本地重试。
 请求超时只覆盖下载阶段。
+
+默认跨层累计解码量与工作区各限 50 GiB，最多 10 层、10,000 个条目，解压超时 30 分钟。
+用户调高最终产物上限时也要检查另外两个字节上限。已有目录逐文件发布，失败时尽力恢复原文件。
+调用方须独占写入目标目录。强不可信的输入建议在有操作系统资源限制的独立进程中处理。
+
+- `deleteSource()` 等于 `DeletePolicy.ALL`，只在完整提交后删除根文件。默认保留展开过的嵌套压缩包并计入产物。
+- `recursive(3)` 的根为第一层。达到上限时默认保留未展开的压缩包及根文件，返回 `INCOMPLETE`，也可设 `onDepthLimit(DepthLimitPolicy.FAIL)`。
+- `onConflict` 支持 `FAIL`、`SKIP`、`OVERWRITE`、`RENAME`。最终计费只统计保留下来的输出。
+- `onProgress` 会收到暂存进度，`onFileExtracted` 在提交后触发。失败时查看 `ArchiveException.getRecoveryPaths()`。成功后仍要检查 `getWarnings()`。
+
+[解压配置、失败恢复和 RowBind 批量导入示例](docs/archives.md) · [性能测试](docs/benchmarks.md)
