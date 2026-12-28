@@ -1,6 +1,27 @@
 name: Build JARs and standalone sources
 on:
   workflow_dispatch:
+    inputs:
+      jackson:
+        description: Include jackson in custom sources
+        type: boolean
+        default: false
+      httpclient4:
+        description: Include httpclient4 in custom sources
+        type: boolean
+        default: false
+      httpclient5:
+        description: Include httpclient5 in custom sources
+        type: boolean
+        default: false
+      archive_commons:
+        description: Include archive-commons in custom sources
+        type: boolean
+        default: false
+      jdk11:
+        description: Include jdk11 in custom sources
+        type: boolean
+        default: false
   push:
     branches: [main]
     tags: ['v*']
@@ -23,7 +44,19 @@ jobs:
       - name: Package artifacts and verify checksums
         env:
           BUILD_SOURCES: ${{ github.event_name == 'workflow_dispatch' }}
+          SELECT_JACKSON: ${{ inputs.jackson }}
+          SELECT_HTTPCLIENT4: ${{ inputs.httpclient4 }}
+          SELECT_HTTPCLIENT5: ${{ inputs.httpclient5 }}
+          SELECT_ARCHIVE_COMMONS: ${{ inputs.archive_commons }}
+          SELECT_JDK11: ${{ inputs.jdk11 }}
         run: |
+          SOURCE_MODULES=""
+          if [ "$SELECT_JACKSON" = "true" ]; then SOURCE_MODULES="$SOURCE_MODULES,jackson"; fi
+          if [ "$SELECT_HTTPCLIENT4" = "true" ]; then SOURCE_MODULES="$SOURCE_MODULES,httpclient4"; fi
+          if [ "$SELECT_HTTPCLIENT5" = "true" ]; then SOURCE_MODULES="$SOURCE_MODULES,httpclient5"; fi
+          if [ "$SELECT_ARCHIVE_COMMONS" = "true" ]; then SOURCE_MODULES="$SOURCE_MODULES,archive-commons"; fi
+          if [ "$SELECT_JDK11" = "true" ]; then SOURCE_MODULES="$SOURCE_MODULES,jdk11"; fi
+          export SOURCE_MODULES
           python3 tools/package-artifacts.py
           cd target/artifacts
           sha256sum -c SHA256SUMS
