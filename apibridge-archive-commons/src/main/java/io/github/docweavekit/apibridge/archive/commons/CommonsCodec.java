@@ -64,16 +64,10 @@ public final class CommonsCodec implements ArchiveCodec {
         }
       }
     } catch (MemoryLimitException e) {
-      throw error(LIMIT, "Decoder memory limit", e);
+      throw new ArchiveException(LIMIT, "Decoder memory limit", e);
     } catch (PasswordRequiredException e) {
-      throw error(UNSUPPORTED, "Encrypted archive", e);
+      throw new ArchiveException(UNSUPPORTED, "Encrypted archive", e);
     }
-  }
-
-  private static ArchiveException error(
-      ArchiveException.Kind kind, String message, Exception cause) {
-    ArchiveException ex = new ArchiveException(kind, message, cause);
-    return ex;
   }
 
   private void seven(Path file, ExtractLimits limits, SecurityCheck check, Sink sink)

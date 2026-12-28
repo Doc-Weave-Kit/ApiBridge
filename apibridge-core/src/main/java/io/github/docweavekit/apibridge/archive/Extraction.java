@@ -50,8 +50,9 @@ public final class Extraction {
 
   private static Path absolute(Path path) {
     Path p = path.toAbsolutePath();
-    if (!p.equals(p.normalize())) throw new IllegalArgumentException("Use normalized paths");
-    return p;
+    for (Path segment : p)
+      if (segment.toString().equals("..")) throw new IllegalArgumentException("Parent traversal");
+    return p.normalize();
   }
 
   public Extraction recursive() {

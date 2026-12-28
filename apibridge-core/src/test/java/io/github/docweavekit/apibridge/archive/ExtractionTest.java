@@ -324,4 +324,143 @@ public class ExtractionTest {
     }
     clean();
   }
+
+  private static int central(byte[] z) {
+    return java.nio.ByteBuffer.wrap(z).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt(z.length - 6);
+  }
+
+  @Test
+  public void malformedZipAndDuplicateNames() throws Exception {
+    byte[] encrypted = zip("x", one);
+    encrypted[central(encrypted) + 8] |= 1;
+    fails(UNSUPPORTED, job(encrypted));
+    byte[] method = zip("x", one);
+    method[central(method) + 10] = 99;
+    fails(UNSUPPORTED, job(method));
+    byte[] link = zip("x", one);
+    link[central(link) + 41] = (byte) 0xa0;
+    fails(UNSAFE, job(link));
+    byte[] size = zip("x", one);
+    size[central(size) + 24] ^= 1;
+    fails(CORRUPT, job(size));
+    byte[] crc = zip("x", one);
+    crc[central(crc) + 16] ^= 1;
+    fails(CORRUPT, job(crc));
+    byte[] dup = zip("x", one, "y", two);
+    for (int i = 0; i < dup.length - 4; i++) {
+      if (dup[i] == 'P' && dup[i + 1] == 'K') {
+        if (dup[i + 2] == 1 && dup[i + 3] == 2) dup[i + 46] = 'x';
+        if (dup[i + 2] == 3 && dup[i + 3] == 4) dup[i + 30] = 'x';
+      }
+    }
+    fails(CONFLICT, job(dup));
+    assertFalse(Files.exists(out));
+    assertEquals(3, job(dup).onConflict(ConflictPolicy.RENAME).execute().getOutputBytes());
+    clean();
+  }
+
+  @Test
+  public void zip64Directory() throws Exception {
+    byte[] z = zip("small", two);
+    int pos = z.length - 22;
+    java.nio.ByteBuffer b =
+        java.nio.ByteBuffer.allocate(z.length + 76).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+    b.put(z, 0, pos)
+        .putInt(0x06064b50)
+        .putLong(44)
+        .putInt(45 | (45 << 16))
+        .putLong(0)
+        .putLong(1)
+        .putLong(1)
+        .putLong(pos - central(z))
+        .putLong(central(z))
+        .putInt(0x07064b50)
+        .putInt(0)
+        .putLong(pos)
+        .putInt(1);
+    b.putInt(0x06054b50).putInt(0).putInt(-1).putLong(-1).putShort((short) 0);
+    assertEquals(2, job(b.array()).execute().getOutputBytes());
+    clean();
+  }
+
+  @Test
+  public void publicationCollisionRestoresEarlierSibling() throws Exception {
+    Files.createDirectory(out);
+    Path first = Files.write(out.resolve("one"), one), second = out.resolve("two");
+    fails(
+        CONFLICT,
+        job(zip("one", two, "two", two))
+            .onConflict(ConflictPolicy.OVERWRITE)
+            .onProgress(
+                p -> {
+                  if (p.phase == Phase.PUBLISH)
+                    try {
+                      Files.write(second, one);
+                    } catch (IOException e) {
+                      throw new UncheckedIOException(e);
+                    }
+                }));
+    assertArrayEquals(one, Files.readAllBytes(first));
+    assertArrayEquals(one, Files.readAllBytes(second));
+    clean();
+  }
+
+  @Test
+  public void interruptDeadlineAndIo() throws Exception {
+    Extraction task = job(zip("x", one));
+    Thread.currentThread().interrupt();
+    try {
+      fails(CANCELLED, task);
+      assertTrue(Thread.currentThread().isInterrupted());
+    } finally {
+      Thread.interrupted();
+    }
+    fails(
+        LIMIT, task.limits(ExtractLimits.builder().timeout(java.time.Duration.ofNanos(1)).build()));
+    ArchiveCodec fault =
+        new ArchiveCodec() {
+          public Set<ArchiveFormat> formats() {
+            return Collections.singleton(ArchiveFormat.TAR);
+          }
+
+          public void read(
+              ArchiveFormat f,
+              Path p,
+              String n,
+              java.nio.charset.Charset cs,
+              ExtractLimits l,
+              SecurityCheck check,
+              Sink sink)
+              throws IOException {
+            sink.entry("a", false, -1, -1, new ByteArrayInputStream(two));
+            sink.entry(
+                "b",
+                false,
+                -1,
+                -1,
+                new InputStream() {
+                  int left = 10000;
+
+                  public int read() throws IOException {
+                    if (left-- <= 0) throw new IOException("Injected input failure");
+                    return 1;
+                  }
+                });
+          }
+        };
+    Path tar = Files.write(dir.resolve("test.tar"), new byte[1024]);
+    fails(IO, Archives.open(tar).extractTo(out).register(fault).deleteSource());
+    assertTrue(Files.exists(tar));
+    assertFalse(Files.exists(out));
+    clean();
+  }
+
+  @Test
+  public void emptyDirectoriesAndHiddenFiles() throws Exception {
+    ExtractResult result = job(zip("empty/", new byte[0], ".keep", new byte[0])).execute();
+    assertTrue(Files.isDirectory(out.resolve("empty")));
+    assertTrue(Files.exists(out.resolve(".keep")));
+    assertEquals(0, result.getOutputBytes());
+    assertThrows(UnsupportedOperationException.class, () -> result.getFiles().clear());
+  }
 }

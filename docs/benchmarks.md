@@ -23,3 +23,38 @@ Run Maven verification, then run the test main class [BridgeBench](../apibridge-
 ```
 
 Before choosing a concurrency limit or adding resilience features, repeat with representative response sizes, the target connection pool, authentication latency and the server's documented limits.
+
+## Nested archive smoke test
+
+On 2026-12-28, three fresh Temurin 11.0.33.1 Linux x86-64 VMs ran
+[ArchiveBench](../apibridge-jdk11/src/test/java/io/github/docweavekit/apibridge/ArchiveBench.java)
+on a shared host. Each generated a 66,150,542-byte ZIP of four GZIP members containing
+128 MiB of synthetic numeric CSV in total. The ZIP layer uses deflate level zero.
+Each VM downloaded over IPv4 loopback, then tested a raw ZIP/GZIP disk copy and
+local recursive extraction with flattening and source deletion. The first two
+operations use a separate root download, so the extraction peak excludes it.
+
+| Run | Download s | Raw JDK s | ApiBridge s | Output MiB/s | Largest observed GC heap KiB | Cancel to rollback ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.722 | 2.050 | 2.459 | 52.1 | 10924 | 3.290 |
+| 2 | 1.156 | 2.352 | 2.048 | 62.5 | 11087 | 3.410 |
+| 3 | 0.940 | 2.281 | 1.903 | 67.3 | 11048 | 2.460 |
+
+All runs reported 200,360,276 decoded bytes, 150,753,365 peak working bytes and
+zero residual working bytes. Working bytes are logical payloads. GC samples omit
+between-GC peaks, native memory and OS cache. Cancellation starts at the first
+progress callback after 16 MiB decoded and ends when the exception returns.
+It excludes waiting for the callback. Raw extraction always ran first, with
+no safety checks, and cache state varied. These figures establish feasibility
+under a 64 MiB heap cap. They cannot establish a speed advantage or production SLA.
+Independent simultaneous jobs are covered separately by ExtractionTest.
+
+Run from the root with JDK 11, repeating the Java command in fresh VMs.
+
+```sh
+mvn -pl apibridge-jdk11 -am test-compile
+java -Xmx64m -Xms16m -Xlog:gc+heap=debug:file=gc.log \
+  -cp apibridge-core/target/classes:apibridge-jdk11/target/classes:apibridge-jdk11/target/test-classes \
+  io.github.docweavekit.apibridge.ArchiveBench
+grep 'garbage-first heap' gc.log | grep -Eo 'used [0-9]+K' | sort -nk2 | tail -1
+```

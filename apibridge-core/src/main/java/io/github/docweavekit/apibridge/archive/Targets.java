@@ -90,6 +90,7 @@ final class Targets {
   void keep(Path requested, Path temp, long bytes, boolean archive, String descriptor)
       throws IOException {
     Path target = requested;
+    Journal.Identity original = null;
     directory(target.getParent());
     for (; ; ) {
       op.check();
@@ -116,6 +117,8 @@ final class Targets {
             throw new ArchiveException(LIMIT, "Renamed path too long");
           continue;
         case OVERWRITE:
+          if (prior != null) original = prior.original;
+          else if (a != null) original = new Journal.Identity(a);
           if (prior != null) {
             op.discard(prior.temp, prior.size);
             op.output -= prior.size;
@@ -132,13 +135,7 @@ final class Targets {
             op.output,
             bytes,
             x.conflict == ConflictPolicy.OVERWRITE ? Long.MAX_VALUE : x.limits.maxOutputBytes);
-    op.plan.put(
-        target,
-        new File(
-            temp,
-            bytes,
-            archive,
-            Journal.stat(target) == null ? null : new Journal.Identity(target)));
+    op.plan.put(target, new File(temp, bytes, archive, original));
   }
 
   void publish() throws IOException {

@@ -14,7 +14,24 @@ import java.util.zip.*;
  * does not expose Unix mode bits. Payloads are always decoded by the JDK.
  */
 final class ZipIndex {
-  private final Map<String, Deque<Long>> crcs = new HashMap<>();
+  private static final class Entry {
+    final long crc, size, compressed;
+
+    Entry(byte[] header) {
+      crc = u32(header, 16);
+      size = u32(header, 24);
+      compressed = u32(header, 20);
+    }
+
+    boolean matches(ZipEntry entry) {
+      // For ZIP64 sentinels the JDK validates the sizes using the ZIP64 extra field.
+      return crc == entry.getCrc()
+          && (size == 0xffffffffL || size == entry.getSize())
+          && (compressed == 0xffffffffL || compressed == entry.getCompressedSize());
+    }
+  }
+
+  private final Map<String, Deque<Entry>> entries = new HashMap<>();
   boolean document;
 
   private static int u16(byte[] b, int n) {
@@ -92,7 +109,7 @@ final class ZipIndex {
             || name.equals("META-INF/container.xml")
             || name.equals("META-INF/manifest.xml")
             || name.equals("AndroidManifest.xml")) index.document = true;
-        index.crcs.computeIfAbsent(name, k -> new ArrayDeque<>()).add(u32(header, 16));
+        index.entries.computeIfAbsent(name, k -> new ArrayDeque<>()).add(new Entry(header));
         file.seek(file.getFilePointer() + u16(header, 30) + u16(header, 32));
       }
       require(file.getFilePointer() == end);
@@ -101,12 +118,12 @@ final class ZipIndex {
   }
 
   void consume(ZipEntry e) throws IOException {
-    Deque<Long> list = crcs.get(e.getName());
-    require(list != null && list.removeFirst() == e.getCrc());
-    if (list.isEmpty()) crcs.remove(e.getName());
+    Deque<Entry> list = entries.get(e.getName());
+    require(list != null && list.removeFirst().matches(e));
+    if (list.isEmpty()) entries.remove(e.getName());
   }
 
   void finish() throws IOException {
-    require(crcs.isEmpty());
+    require(entries.isEmpty());
   }
 }

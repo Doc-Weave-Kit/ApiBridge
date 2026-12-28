@@ -165,6 +165,11 @@ final class Operation {
       while (!missing.isEmpty()) journal.mkdir(missing.pop());
       targets.publish();
       check();
+    } catch (StackOverflowError overflow) {
+      ArchiveException failure =
+          new ArchiveException(LIMIT, "Decoder stack exhausted", phase, x.root, overflow);
+      journal.cleanup(failure);
+      throw failure;
     } catch (Exception e) {
       ArchiveException.Kind kind =
           e instanceof ArchiveException

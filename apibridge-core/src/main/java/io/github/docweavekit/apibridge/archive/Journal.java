@@ -19,7 +19,10 @@ final class Journal {
   }
 
   static void parents(Path p) throws IOException {
-    for (Path q = p; q != null; q = q.getParent()) {
+    if (p == null) return;
+    Path q = p.getRoot();
+    for (Path component : p) {
+      q = q.resolve(component);
       BasicFileAttributes a = stat(q);
       if (a != null && !a.isDirectory())
         throw new ArchiveException(UNSAFE, "Unsafe directory component");
@@ -28,6 +31,10 @@ final class Journal {
 
   static final class Identity {
     final BasicFileAttributes before;
+
+    Identity(BasicFileAttributes before) {
+      this.before = before;
+    }
 
     Identity(Path p) throws IOException {
       before = stat(p);
