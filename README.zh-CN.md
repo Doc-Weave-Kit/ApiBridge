@@ -157,3 +157,13 @@ ExtractResult result = Archives.open(Paths.get("report.zip"))
 
 TAR、7Z、XZ 和 BZIP2 需要添加 `io.github.doc-weave-kit:apibridge-archive-commons:0.1.0-SNAPSHOT`。
 压缩的 TAR 计两层，例如 TGZ 只解一层时得到 TAR，递归展开 TAR 才需要扩展。ZIP/GZIP 无需该模块。
+
+## 下载并解压
+
+```java
+ExtractResult result = client.get("/export").download().to(Paths.get("report.zip"))
+    .extractTo(Paths.get("output")).recursive().flatten().deleteSource().execute();
+```
+
+所有配置都在首次请求前生效。下载成功后若解压失败，会保留下载文件，可以通过 `Archives.open(resultPath)` 本地重试。
+请求超时只覆盖下载阶段。

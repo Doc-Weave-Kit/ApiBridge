@@ -60,6 +60,7 @@ final class Operation {
     if (Thread.currentThread().isInterrupted())
       throw new ArchiveException(CANCELLED, "Interrupted");
     try {
+      x.requestCancel.check();
       x.cancel.check();
     } catch (RuntimeException e) {
       throw new ArchiveException(CANCELLED, "Cancelled", phase, x.root, e);
@@ -89,13 +90,49 @@ final class Operation {
     if (x.expected != null) codecs.require(x.expected);
   }
 
+  private void download() throws IOException {
+    Journal.Identity old = Journal.stat(x.root) == null ? null : new Journal.Identity(x.root);
+    Path temp = journal.downloadTemp(x.root.getParent());
+    downloaded = 0;
+    notifyProgress(true);
+    check();
+    try (OutputStream file =
+        Files.newOutputStream(temp, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+      x.request.downloadTo(
+          new OutputStream() {
+            public void write(int value) throws IOException {
+              write(new byte[] {(byte) value}, 0, 1);
+            }
+
+            public void write(byte[] b, int offset, int n) throws IOException {
+              check();
+              reserve(n);
+              if (limits.reserveBytes > 0
+                  && Files.getFileStore(temp).getUsableSpace() - n < limits.reserveBytes)
+                throw new ArchiveException(LIMIT, "Disk reserve");
+              file.write(b, offset, n);
+              downloaded += n;
+              notifyProgress(false);
+            }
+          });
+    }
+    check();
+    journal.finishDownload(temp, x.root, old);
+  }
+
   ExtractResult run() throws IOException {
     Journal.Identity source;
     try {
-      extractionStart = System.nanoTime();
-      check();
+      if (x.request != null) phase = Phase.DOWNLOAD;
       validate();
+      if (x.request != null) {
+        check();
+        download();
+      }
+      phase = Phase.EXTRACT;
+      extractionStart = System.nanoTime();
       source = new Journal.Identity(x.root);
+      check();
       long size = source.before.size();
       ratioLimit =
           limits.maxRatio == 0 || size > Long.MAX_VALUE / limits.maxRatio
@@ -145,11 +182,21 @@ final class Operation {
               x.root,
               e);
       journal.cleanup(error);
+      if (e instanceof io.github.docweavekit.apibridge.ApiException) {
+        if (!error.getRecoveryPaths().isEmpty()) {
+          ArchiveException cleanup = new ArchiveException(CLEANUP, "Download cleanup failed");
+          for (Path path : error.getRecoveryPaths())
+            cleanup.residue(path, new IOException("Unremoved staging file"));
+          e.addSuppressed(cleanup);
+        }
+        throw (io.github.docweavekit.apibridge.ApiException) e;
+      }
       throw error;
     }
     // Commit boundary. Only warnings are possible after this point.
     phase = Phase.CLEANUP;
     journal.cleanup(null);
+    if (downloaded >= 0) working -= downloaded;
     if (!incomplete && x.delete != DeletePolicy.NONE) {
       try {
         check();

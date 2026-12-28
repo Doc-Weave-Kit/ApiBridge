@@ -12,6 +12,21 @@ import java.util.function.Consumer;
 /** Caller-confined configuration. Every execution has a fresh journal and resource counters. */
 public final class Extraction {
   final Path root, out;
+  io.github.docweavekit.apibridge.Request request;
+  CancellationCheck requestCancel = () -> {};
+
+  /** Used by Download.extractTo. The request is consumed only on execution. */
+  public static Extraction afterDownload(
+      io.github.docweavekit.apibridge.Request request,
+      Path source,
+      Path output,
+      CancellationCheck check) {
+    Extraction job = new Extraction(source, output);
+    job.request = requireNonNull(request);
+    job.requestCancel = requireNonNull(check);
+    return job;
+  }
+
   boolean recursive, flat, containers;
   int depth;
   Charset charset = StandardCharsets.UTF_8;

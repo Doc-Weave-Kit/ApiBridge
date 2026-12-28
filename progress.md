@@ -7,3 +7,5 @@
 - Local extraction, recursion, identity-aware journal and output accounting. All 18 core tests passed on Java 8 including scaled limits, replacement and cancellation. Next: optional formats.
 
 - Optional Commons extension including solid 7Z, compressed TAR, classloader and decoder limit tests. Java 8 verification passed (23 tests), service descriptor packaged. Next: HTTP integration.
+
+- HTTP integration, separate deadlines, bounded staging, typed phases, no extraction replay. Reactor and targeted JDK/Apache, auth refresh, retry and cancellation tests passed. Next: final adversarial fixtures, benchmark and guides.

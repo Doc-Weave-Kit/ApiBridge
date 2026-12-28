@@ -90,6 +90,25 @@ final class Journal {
     work = add(Files.createTempDirectory(parent, ".apibridge-"), false);
   }
 
+  Path downloadTemp(Path parent) throws IOException {
+    return add(Files.createTempFile(parent, ".apibridge-", ".part"), false);
+  }
+
+  void finishDownload(Path temp, Path dest, Identity old) throws IOException {
+    owned.get(temp).id.verify(temp, false);
+    if (old == null) move(temp, dest);
+    else {
+      old.verify(dest, true);
+      try {
+        Files.move(temp, dest, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      } catch (AtomicMoveNotSupportedException unsupported) {
+        Files.move(temp, dest, StandardCopyOption.REPLACE_EXISTING);
+      }
+    }
+    // The downloaded root is now caller-owned, even if extraction subsequently fails.
+    owned.remove(temp);
+  }
+
   Path temp() throws IOException {
     return add(Files.createTempFile(work, "part-", ".tmp"), false);
   }

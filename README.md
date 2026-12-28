@@ -150,3 +150,13 @@ overlapping trees. Only delete sources you own.
 Add `io.github.doc-weave-kit:apibridge-archive-commons:0.1.0-SNAPSHOT` for TAR, 7Z, XZ and BZIP2.
 Compressed TAR counts as two layers. For example, one pass over a TGZ produces a TAR, and
 recursive mode reads the TAR using the optional module. No archive extension is needed for ZIP/GZIP.
+
+## Download and extract
+
+```java
+ExtractResult result = client.get("/export").download().to(Paths.get("report.zip"))
+    .extractTo(Paths.get("output")).recursive().flatten().deleteSource().execute();
+```
+
+All options are applied before the first request. A completed download survives extraction failure.
+Retry locally with `Archives.open(resultPath)`. A request deadline ends with the download.

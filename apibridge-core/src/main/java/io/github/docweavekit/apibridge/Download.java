@@ -1,5 +1,6 @@
 package io.github.docweavekit.apibridge;
 
+import io.github.docweavekit.apibridge.archive.Extraction;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -20,6 +21,10 @@ public final class Download {
 
   private Path target() {
     return Objects.requireNonNull(path, "Call to(Path) first");
+  }
+
+  public Extraction extractTo(Path output) {
+    return Extraction.afterDownload(request, target(), output, () -> request.cancellation.check());
   }
 
   public long execute() throws IOException {
