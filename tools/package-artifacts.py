@@ -32,18 +32,10 @@ def closure(key, seen):
         if dep in projects:
             closure(dep,seen)
 
-for key,(p,x) in projects.items():
-    if field(x,"packaging") == "pom":
-        continue
-    name = key[1]
-    parent = x.find("{*}parent")
-    version = field(x,"version") or field(parent,"version")
-    jar = p / "target" / (name + "-" + version + ".jar")
-    shutil.copy2(jar,out / jar.name)
-    if not sources:
-        continue
+def package_sources(name, roots):
     seen = set()
-    closure(key,seen)
+    for key in roots:
+        closure(key,seen)
     entries = {}
     for dep in sorted(seen):
         base = projects[dep][0]
@@ -68,6 +60,32 @@ for key,(p,x) in projects.items():
     with zipfile.ZipFile(archive) as z:
         if z.testzip() is not None:
             raise RuntimeError("Corrupt archive " + str(archive))
+
+for key,(p,x) in projects.items():
+    if field(x,"packaging") == "pom":
+        continue
+    name = key[1]
+    parent = x.find("{*}parent")
+    version = field(x,"version") or field(parent,"version")
+    jar = p / "target" / (name + "-" + version + ".jar")
+    shutil.copy2(jar,out / jar.name)
+    if sources:
+        package_sources(name, [key])
+
+if sources:
+    by_name = {key[1]: key for key in projects}
+    requested = os.environ.get("SOURCE_MODULES", "").split(",")
+    names = {"apibridge-core"}
+    for item in requested:
+        item = item.strip()
+        if not item:
+            continue
+        name = item if item.startswith("apibridge-") else "apibridge-" + item
+        if name not in by_name:
+            raise ValueError("Unknown ApiBridge module: " + item)
+        names.add(name)
+    package_sources("apibridge-custom", [by_name[name] for name in sorted(names)])
+    print("Custom source modules: " + ", ".join(sorted(names)))
 with (out / "SHA256SUMS").open("w",encoding="ascii") as sums:
     for f in sorted(out.iterdir()):
         if f.suffix in (".jar",".zip"):
