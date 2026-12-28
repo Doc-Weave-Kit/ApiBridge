@@ -130,3 +130,19 @@ This project is licensed under the [Apache License 2.0](LICENSE). Third-party co
 
 `request.download().to(path).execute()` defers the same download until execution and returns the byte count.
 ZIP/GZIP codecs are built in. ArchiveCodec providers are loaded only for additional formats.
+
+## Local archives
+
+```java
+import io.github.docweavekit.apibridge.archive.*;
+// In a method that throws IOException
+ExtractResult result = Archives.open(Paths.get("report.zip"))
+    .extractTo(Paths.get("output")).recursive().flatten().deleteSource()
+    .limits(ExtractLimits.builder().maxOutputBytes(20L << 30).build()).execute();
+```
+
+Default: one layer, preserve paths and source, fail on conflict. With deletion of expanded
+sources, a 15 GiB ZIP holding four GZ files (16 GiB) and a 1 GiB CSV produces 17 GiB in
+one pass. Recursing to 19.5 GiB of CSV plus 1 GiB fails at 20.5 GiB. Exactly 19 + 1 GiB
+succeeds. Staging and cumulative decoded bytes have independent limits. Serialize writes to
+overlapping trees. Only delete sources you own.

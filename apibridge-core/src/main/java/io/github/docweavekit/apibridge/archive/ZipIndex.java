@@ -2,7 +2,6 @@ package io.github.docweavekit.apibridge.archive;
 
 import static io.github.docweavekit.apibridge.archive.ArchiveException.Kind.*;
 
-import io.github.docweavekit.apibridge.CancellationCheck;
 import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -36,7 +35,8 @@ final class ZipIndex {
     if (!valid) throw new ZipException("Invalid ZIP directory");
   }
 
-  static ZipIndex read(Path path, Charset charset, ExtractLimits limits, CancellationCheck check)
+  static ZipIndex read(
+      Path path, Charset charset, ExtractLimits limits, ArchiveCodec.SecurityCheck check)
       throws IOException {
     ZipIndex index = new ZipIndex();
     try (RandomAccessFile file = new RandomAccessFile(path.toFile(), "r")) {

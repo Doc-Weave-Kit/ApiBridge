@@ -140,3 +140,17 @@ client.get("/export").timeout(Duration.ofMinutes(10))
 
 `request.download().to(path).execute()` 在执行时才下载，返回字节数。
 内置 ZIP/GZIP，仅在需要其他格式时查找 ArchiveCodec 扩展。
+
+## 本地解压
+
+```java
+import io.github.docweavekit.apibridge.archive.*;
+// 在声明 throws IOException 的方法内执行
+ExtractResult result = Archives.open(Paths.get("report.zip"))
+    .extractTo(Paths.get("output")).recursive().flatten().deleteSource()
+    .limits(ExtractLimits.builder().maxOutputBytes(20L << 30).build()).execute();
+```
+
+默认只解一层、保留目录和源文件，遇到冲突报错。假设 15 GiB ZIP 包含四个总计 16 GiB 的 GZ 和一个 1 GiB CSV。
+启用删除已展开源文件时，单层输出为 17 GiB。递归后若四份 CSV 共 19.5 GiB，合计 20.5 GiB，触发回滚。
+若为 19 GiB，合计恰好 20 GiB，允许通过。临时占用和累计解码量分别计费。目标目录重叠时由调用方串行执行，只删除自己拥有的源文件。

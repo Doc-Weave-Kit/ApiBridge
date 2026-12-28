@@ -2,7 +2,6 @@ package io.github.docweavekit.apibridge.archive;
 
 import static io.github.docweavekit.apibridge.archive.ArchiveFormat.*;
 
-import io.github.docweavekit.apibridge.CancellationCheck;
 import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.file.*;
@@ -20,7 +19,7 @@ final class JdkCodec implements ArchiveCodec {
       String name,
       Charset charset,
       ExtractLimits limits,
-      CancellationCheck check,
+      SecurityCheck check,
       Sink sink)
       throws IOException {
     try (InputStream raw = new BufferedInputStream(Files.newInputStream(path))) {

@@ -3,3 +3,5 @@
 - Deferred downloads, legacy terminals and immutable limits. JDK 8 core and JDK 11 reactor passed. Next: local codecs.
 
 - JDK codecs, central directory guard and lazy provider registry. Ten tests passed on JDK 8. Next: operation ledger, local API and publication.
+
+- Local extraction, recursion, identity-aware journal and output accounting. All 18 core tests passed on Java 8 including scaled limits, replacement and cancellation. Next: optional formats.

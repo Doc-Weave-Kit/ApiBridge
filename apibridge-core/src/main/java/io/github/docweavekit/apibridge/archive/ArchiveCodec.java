@@ -1,6 +1,5 @@
 package io.github.docweavekit.apibridge.archive;
 
-import io.github.docweavekit.apibridge.CancellationCheck;
 import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.file.Path;
@@ -11,6 +10,10 @@ import java.util.Set;
  * disk or close the sink. All content must flow through entry().
  */
 public interface ArchiveCodec {
+  interface SecurityCheck {
+    void check() throws IOException;
+  }
+
   Set<ArchiveFormat> formats();
 
   void read(
@@ -19,7 +22,7 @@ public interface ArchiveCodec {
       String logicalName,
       Charset charset,
       ExtractLimits limits,
-      CancellationCheck check,
+      SecurityCheck check,
       Sink sink)
       throws IOException;
 
